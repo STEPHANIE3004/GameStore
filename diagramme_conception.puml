@@ -1,0 +1,111 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+skinparam packageStyle folder
+
+package "Modèles (Données)" {
+
+    abstract class JeuVideo {
+        - idUnique: String
+        - titre: String
+        - studio: String
+        - genre: String
+        - dateSortie: LocalDate
+        - prix: double
+        + {abstract} afficherDetails(): void
+        + equals(obj: Object): boolean
+        + hashCode(): int
+    }
+
+    class JeuSolo {
+        - dureeDeVieEstimee: int
+    }
+
+    class JeuMultijoueur {
+        - nbMaxJoueurs: int
+        - modeCoop: boolean
+    }
+
+    class JeuAbonnement {
+        - fraisMensuels: double
+        - engagementMinimal: int
+    }
+
+    class Utilisateur {
+        - id: String
+        - pseudo: String
+        - email: String
+        - motDePasse: String
+        - dateInscription: LocalDate
+        - soldePortefeuille: double
+        + ajouterJeu(jeu: JeuVideo): void
+    }
+
+    class EntreeBibliotheque {
+        - jeu: JeuVideo
+        - progression: int
+        - dateAchat: LocalDateTime
+        - estInstalle: boolean
+        + mettreAJourProgression(nouvelleValeur: int): void
+    }
+}
+
+package "Services (Logique Métier)" {
+
+    interface IGestionCatalogue<T> {
+        + rechercherParGenre(genre: String): List<T>
+        + filtrerParPrix(prixMax: double): List<T>
+    }
+
+    class MagasinVirtuel implements IGestionCatalogue {
+        - catalogue: List<JeuVideo>
+        - utilisateurs: Map<String, Utilisateur>
+        - logger: Logger
+        + inscrireUtilisateur(u: Utilisateur): void
+        + authentifier(email: String, mdp: String): Utilisateur
+        + acheterJeu(u: Utilisateur, j: JeuVideo): void
+    }
+}
+
+package "Infrastructure (Technique)" {
+
+    class PersistanceDonnees {
+        - FICHIER_JSON: String
+        + sauvegarderEtat(plateforme: MagasinVirtuel): void
+        + chargerEtat(): MagasinVirtuel
+    }
+
+    class Journaliseur {
+        - {static} instance: Logger
+        + {static} configurer(fichierProperties: String): void
+    }
+
+    class ExceptionPlateforme extends Exception {
+        + ExceptionPlateforme(message: String)
+    }
+}
+
+package "Interface Utilisateur" {
+    class ApplicationConsole {
+        - gestionnaire: MagasinVirtuel
+        + lancer(args: String[]): void
+        - interpreterCommande(cmd: String): void
+    }
+}
+
+' Relations de hiérarchie
+JeuVideo <|-- JeuSolo
+JeuVideo <|-- JeuMultijoueur
+JeuVideo <|-- JeuAbonnement
+
+' Relations de possession et structure
+Utilisateur "1" *-- "many" EntreeBibliotheque : possède
+EntreeBibliotheque "1" o-- "1" JeuVideo : contient
+MagasinVirtuel "1" o-- "many" JeuVideo : expose
+MagasinVirtuel "1" o-- "many" Utilisateur : gère
+
+' Dépendances techniques
+ApplicationConsole ..> MagasinVirtuel : utilise
+MagasinVirtuel ..> PersistanceDonnees : utilise
+MagasinVirtuel ..> Journaliseur : logue
+@enduml
