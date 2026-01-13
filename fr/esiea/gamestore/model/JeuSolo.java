@@ -5,14 +5,16 @@ import java.time.LocalDate;
 public class JeuSolo extends Jeu {
     private int dureeVieEstimee;
     private boolean modeHistoire;
-}
 
-public JeuSolo(String titre, String studioDeveloppement, String genre, LocalDate dateSortie, double prix, int dureeVieEstimee, boolean modeHistoire) {
-    super(titre, studio, genre, dateSortie, prix);
-    this.dureeVieEstimee = dureeVieEstimee;
-    this.modeHistoire = modeHistoire;
-}
+    // ATTENTION : J'appelle bien la variable "studio" ici pour qu'elle corresponde au super(..., studio, ...)
+    public JeuSolo(String titre, String studio, String genre, LocalDate dateSortie, double prix, int dureeVie, boolean histoire) {
+        super(titre, studio, genre, dateSortie, prix);
+        this.dureeVieEstimee = dureeVie;
+        this.modeHistoire = histoire;
+    }
 
-public void afficherDetails() {
-    System.out.println("[SOLO] " + getTitre() + " - Durée " + dureeVieEstimee + "h");
+    @Override
+    public void afficherDetails() {
+        System.out.println("[SOLO] " + getTitre() + " - Durée: " + dureeVieEstimee + "h");
+    }
 }

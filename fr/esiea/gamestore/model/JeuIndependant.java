@@ -2,17 +2,18 @@ package fr.esiea.gamestore.model;
 
 import java.time.LocalDate;
 
-public class JeuIndependant {
+public class JeuIndependant extends Jeu {
     private String nomDeveloppeur;
     private boolean earlyAccess;
 
-    public JeuIndependant(String titre, String studioDeveloppement, String genre, LocalDate dateSortie, Double prix, String nomDeveloppeur, boolean earlyAccess) {
-        super(titre, studioDeveloppement, genre, dateSortie, prix);
-        this.nomDeveloppeur = nomDeveloppeur;
+    public JeuIndependant(String titre, String studio, String genre, LocalDate dateSortie, double prix, boolean earlyAccess) {
+        super(titre, studio, genre, dateSortie, prix);
+        this.nomDeveloppeur = studio;
         this.earlyAccess = earlyAccess;
     }
 
+    @Override
     public void afficherDetails() {
-        System.out.println("[INDEPENDANT] " + getTitre() +(earlyAccess ? " (Accès anticipé)" : ""));
+        System.out.println("[INDIE] " + getTitre() + (earlyAccess ? " (Accès Anticipé)" : ""));
     }
 }

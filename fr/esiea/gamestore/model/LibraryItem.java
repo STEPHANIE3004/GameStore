@@ -1,46 +1,29 @@
 package fr.esiea.gamestore.model;
 
 import java.io.Serializable;
-import java.time.LocalDate;
-import java.util.*;
 
-public class LibraryItem {
+public class LibraryItem implements Serializable {
     private Jeu jeu;
     private float tempsJeuHeures;
     private int progressionPourcentage;
 
     public LibraryItem(Jeu jeu) {
         this.jeu = jeu;
-        this.tempsJeuHeures = 0.0;
+        this.tempsJeuHeures = 0.0f;
         this.progressionPourcentage = 0;
     }
 
     public void ajouterTempsJeu(float heures) {
-        this.tempsJeuHeures = this.tempsJeuHeures + heures;
+        this.tempsJeuHeures += heures;
     }
 
-    public void setProgressionPourcentage(int pourcentage) {
-        if (pourcentage > 100) {
-            this.progressionPourcentage = 100;
-        }
-        else if (pourcentage < 0) {
-            this.progressionPourcentage = 0;
-        }
-        else {
-            this.progressionPourcentage = progressionPourcentage;
-        }
+    public void setProgression(int pourcentage) {
+        if (pourcentage > 100) this.progressionPourcentage = 100;
+        else if (pourcentage < 0) this.progressionPourcentage = 0;
+        else this.progressionPourcentage = pourcentage;
     }
 
-    public Jeu getJeu() {
-        return jeu;
-    }
-
-    public int getProgressionPourcentage() {
-        return progressionPourcentage;
-    }
-
-    public float getTempsJeuHeures() {
-        return tempsJeuHeures;
-    }
-
+    public Jeu getJeu() { return jeu; }
+    public int getProgression() { return progressionPourcentage; }
+    public float getTempsJeu() { return tempsJeuHeures; }
 }

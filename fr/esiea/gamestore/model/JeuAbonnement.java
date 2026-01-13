@@ -2,28 +2,24 @@ package fr.esiea.gamestore.model;
 
 import java.time.LocalDate;
 
-public class JeuAbonnement {
-    private double fraisAbonnement;
-    private String periodeFacturation;
+public class JeuAbonnement extends Jeu implements IEnLigne {
+    private double fraisMensuels;
+    private String periodicite;
 
-    public JeuAbonnement(String titre, String studioDeveloppement, String genre, LocalDate dateSortie, double prix, double fraisAbonnement) {
+    public JeuAbonnement(String titre, String studio, String genre, LocalDate dateSortie, double prix, double fraisMensuels) {
         super(titre, studio, genre, dateSortie, prix);
-        this.fraisAbonnement = fraisAbonnement;
-        this.periodeFacturation = "Mensuel";
+        this.fraisMensuels = fraisMensuels; // Utilise bien ce nom, pas "fraisAbonnement"
+        this.periodicite = "Mensuel";
     }
 
     @Override
     public void afficherDetails() {
-        System.out.println("[Abonnement] " + getTitre() + " - Coût " + fraisAbonnement + "euros/mois");
+        System.out.println("[ABO] " + getTitre() + " - Coût: " + fraisMensuels + "€/mois");
     }
 
     @Override
-    public boolean connecterServeur() {
-        return true;
-    }
+    public boolean connecterServeur() { return true; }
 
     @Override
-    public int getPingMoyen() {
-        return 25;
-    }
+    public int getPingMoyen() { return 15; }
 }

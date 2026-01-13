@@ -2,20 +2,21 @@ package fr.esiea.gamestore.model;
 
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Objects;
+import java.util.UUID;
 
 public abstract class Jeu implements Serializable {
     private final UUID id;
     private String titre;
-    private String studioDeveloppement;
+    private String studio;
     private String genre;
     private LocalDate dateSortie;
-    private Double prix;
+    private double prix;
 
-    public Jeu (String titre, String studioDeveloppement, String genre, LocalDate dateSortie, Double prix) {
+    public Jeu(String titre, String studio, String genre, LocalDate dateSortie, double prix) {
         this.id = UUID.randomUUID();
         this.titre = titre;
-        this.studioDeveloppement = studioDeveloppement;
+        this.studio = studio;
         this.genre = genre;
         this.dateSortie = dateSortie;
         this.prix = prix;
@@ -23,39 +24,19 @@ public abstract class Jeu implements Serializable {
 
     public abstract void afficherDetails();
 
-    public UUID getId() {
-        return id;
-    }
-
-    public String getTitre() {
-        return titre;
-    }
-
-    public String getStudioDeveloppement() {
-        return studioDeveloppement;
-    }
-
-    public String getGenre() {
-        return genre;
-    }
-
-    public LocalDate getDateSortie() {
-        return dateSortie;
-    }
-
-    public Double getPrix() {
-        return prix;
-    }
+    // Getters
+    public UUID getId() { return id; }
+    public String getTitre() { return titre; }
+    public String getStudio() { return studio; } // Correction de l'erreur "symbol variable studio"
+    public String getGenre() { return genre; }
+    public double getPrix() { return prix; }
+    public LocalDate getDateSortie() { return dateSortie; }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        Jeu jeu = (Jeu) obj;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Jeu jeu = (Jeu) o;
         return Objects.equals(id, jeu.id);
     }
 

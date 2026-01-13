@@ -1,6 +1,6 @@
 package fr.esiea.gamestore.model;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 public class Achat {
@@ -10,7 +10,7 @@ public class Achat {
     private Jeu jeu;
 
     public Achat(Jeu jeu, Double prix) {
-        this.id = UUID.randomUUID();
+        this.idTransaction = UUID.randomUUID();
         this.prix = prix;
         this.dateAchat = LocalDateTime.now();
         this.jeu = jeu;
