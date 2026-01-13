@@ -1,111 +1,279 @@
 @startuml
-skinparam classAttributeIconSize 0
-skinparam monochrome true
-skinparam packageStyle folder
+title Video Game Platform - Final UML Class Diagram
 
-package "Modèles (Données)" {
-
-    abstract class JeuVideo {
-        - idUnique: String
-        - titre: String
-        - studio: String
-        - genre: String
-        - dateSortie: LocalDate
-        - prix: double
-        + {abstract} afficherDetails(): void
-        + equals(obj: Object): boolean
-        + hashCode(): int
-    }
-
-    class JeuSolo {
-        - dureeDeVieEstimee: int
-    }
-
-    class JeuMultijoueur {
-        - nbMaxJoueurs: int
-        - modeCoop: boolean
-    }
-
-    class JeuAbonnement {
-        - fraisMensuels: double
-        - engagementMinimal: int
-    }
-
-    class Utilisateur {
-        - id: String
-        - pseudo: String
-        - email: String
-        - motDePasse: String
-        - dateInscription: LocalDate
-        - soldePortefeuille: double
-        + ajouterJeu(jeu: JeuVideo): void
-    }
-
-    class EntreeBibliotheque {
-        - jeu: JeuVideo
-        - progression: int
-        - dateAchat: LocalDateTime
-        - estInstalle: boolean
-        + mettreAJourProgression(nouvelleValeur: int): void
-    }
+' =========================
+' UTILISATEUR & BIBLIOTHÈQUE
+' =========================
+class Utilisateur {
+    - id : UUID
+    - pseudonyme : String
+    - adresseMail : String
+    - motDePasse : String
+    - dateInscription : LocalDate
+    + ajouterMoyenPaiement(methode : MethodePaiement) : void
 }
 
-package "Services (Logique Métier)" {
-
-    interface IGestionCatalogue<T> {
-        + rechercherParGenre(genre: String): List<T>
-        + filtrerParPrix(prixMax: double): List<T>
-    }
-
-    class MagasinVirtuel implements IGestionCatalogue {
-        - catalogue: List<JeuVideo>
-        - utilisateurs: Map<String, Utilisateur>
-        - logger: Logger
-        + inscrireUtilisateur(u: Utilisateur): void
-        + authentifier(email: String, mdp: String): Utilisateur
-        + acheterJeu(u: Utilisateur, j: JeuVideo): void
-    }
+class Bibliotheque {
+    - items : List<LibraryItem>
+    + ajouterJeu(item : LibraryItem) : void
+    + getItems() : List<LibraryItem>
 }
 
-package "Infrastructure (Technique)" {
-
-    class PersistanceDonnees {
-        - FICHIER_JSON: String
-        + sauvegarderEtat(plateforme: MagasinVirtuel): void
-        + chargerEtat(): MagasinVirtuel
-    }
-
-    class Journaliseur {
-        - {static} instance: Logger
-        + {static} configurer(fichierProperties: String): void
-    }
-
-    class ExceptionPlateforme extends Exception {
-        + ExceptionPlateforme(message: String)
-    }
+class LibraryItem {
+    - jeu : Jeu
+    - progression : float
+    - dateAjout : LocalDate
 }
 
-package "Interface Utilisateur" {
-    class ApplicationConsole {
-        - gestionnaire: MagasinVirtuel
-        + lancer(args: String[]): void
-        - interpreterCommande(cmd: String): void
-    }
+Utilisateur "1" *-- "1" Bibliotheque
+Bibliotheque "1" o-- "*" LibraryItem
+
+' =========================
+' JEUX VIDÉO
+' =========================
+abstract class Jeu {
+    - id : UUID
+    - titre : String
+    - studioDeveloppement : String
+    - genre : String
+    - dateSortie : LocalDate
+    - prix : double
+    + afficherDetails() : void
 }
 
-' Relations de hiérarchie
-JeuVideo <|-- JeuSolo
-JeuVideo <|-- JeuMultijoueur
-JeuVideo <|-- JeuAbonnement
+class JeuSolo {
+    - dureeVieEstimee : int
+    - modeHistoire : boolean
+}
 
-' Relations de possession et structure
-Utilisateur "1" *-- "many" EntreeBibliotheque : possède
-EntreeBibliotheque "1" o-- "1" JeuVideo : contient
-MagasinVirtuel "1" o-- "many" JeuVideo : expose
-MagasinVirtuel "1" o-- "many" Utilisateur : gère
+class JeuMultijoueur {
+    - nbMaxJoueurs : int
+    - modeCoop : boolean
+}
 
-' Dépendances techniques
-ApplicationConsole ..> MagasinVirtuel : utilise
-MagasinVirtuel ..> PersistanceDonnees : utilise
-MagasinVirtuel ..> Journaliseur : logue
+class JeuAbonnement {
+    - fraisAbonnement : double
+    - periodeFacturation : String
+}
+
+class JeuIndependant {
+    - nomDeveloppeur : String
+    - earlyAccess : boolean
+}
+
+interface OnlinePlayable {
+    + verifierConnexion() : boolean
+    + pingServeur() : int
+}
+
+Jeu <|-- JeuSolo
+Jeu <|-- JeuMultijoueur
+Jeu <|-- JeuAbonnement
+Jeu <|-- JeuIndependant
+JeuAbonnement ..|> OnlinePlayable
+
+' =========================
+' CATALOGUE
+' =========================
+class Catalogue {
+    - jeux : List<Jeu>
+    + getAllGames() : List<Jeu>
+    + findById(id : UUID) : Jeu
+}
+
+Catalogue "1" o-- "*" Jeu
+
+' =========================
+' ACHATS & PAIEMENT
+' =========================
+class Achat {
+    - id : UUID
+    - prix : double
+    - dateAchat : LocalDateTime
+    - jeu : Jeu
+}
+
+interface MethodePaiement {
+    + payer(montant : double) : boolean
+}
+
+class CarteBancaire
+class Paypal
+
+MethodePaiement <|.. CarteBancaire
+MethodePaiement <|.. Paypal
+
+Utilisateur "1" o-- "*" Achat
+Achat "*" --> "1" Jeu
+Achat "*" --> "1" MethodePaiement
+
+' =========================
+' POLITIQUES DE PRIX
+' =========================
+interface PolitiquePrix {
+    + calculerPrix(jeu : Jeu, date : LocalDateTime) : double
+}
+
+class PromotionPourcentage {
+    - taux : double
+}
+
+class PromotionFixe {
+    - reduction : double
+}
+
+class PrixSansPromotion
+
+PolitiquePrix <|.. PromotionPourcentage
+PolitiquePrix <|.. PromotionFixe
+PolitiquePrix <|.. PrixSansPromotion
+
+' =========================
+' POLITIQUE DE REMBOURSEMENT
+' =========================
+interface PolitiqueRemboursement {
+    + peutRembourser(
+        achat : Achat,
+        tempsJeu : double,
+        dateCourante : LocalDateTime
+    ) : boolean
+}
+
+class PolitiqueRemboursementSimple {
+    - maxHeures : double
+    - maxJours : int
+}
+
+PolitiqueRemboursement <|.. PolitiqueRemboursementSimple
+
+' =========================
+' SERVICE PRINCIPAL
+' =========================
+class GamePlatformService {
+    - catalogue : Catalogue
+    - utilisateurConnecte : Utilisateur
+    - politiquePrix : PolitiquePrix
+    - politiqueRemboursement : PolitiqueRemboursement
+    - storage : Storage
+    - logger : AppLogger
+
+    + creerCompte(pseudo : String, email : String, motDePasse : String) : void
+    + connecter(pseudo : String, motDePasse : String) : boolean
+    + deconnecter() : void
+    + afficherCatalogue() : List<Jeu>
+    + afficherBibliotheque() : List<LibraryItem>
+    + acheterJeu(
+        jeuId : UUID,
+        methodePaiement : MethodePaiement,
+        sauvegarderPaiement : boolean
+    ) : Achat
+    + mettreAJourProgression(jeuId : UUID, pourcentage : int) : void
+    + rembourserJeu(
+        achatId : UUID,
+        tempsJeuHeures : double
+    ) : boolean
+    + historiqueAchats() : List<Achat>
+    + sauvegarder() : void
+    + charger() : void
+}
+
+GamePlatformService ..> Catalogue
+GamePlatformService ..> Utilisateur
+
+' =========================
+' PERSISTANCE JSON
+' =========================
+interface Storage {
+    + sauvegarde(utilisateurs : List<Utilisateur>, catalogue : Catalogue) : void
+    + chargement() : AppData
+}
+
+class JsonStorage {
+    - chemin : String
+}
+
+class AppData {
+    + utilisateurs : List<Utilisateur>
+    + catalogue : Catalogue
+}
+
+Storage <|.. JsonStorage
+JsonStorage ..> AppData
+
+' =========================
+' LOGGING
+' =========================
+class AppLogger {
+    + info(message : String) : void
+    + warn(message : String) : void
+    + error(message : String) : void
+}
+
+' =========================
+' SÉCURITÉ
+' =========================
+interface CryptoService {
+    + chiffrer(data : String) : String
+    + dechiffrer(data : String) : String
+}
+
+' =========================
+' COMMANDES CONSOLE
+' =========================
+interface Commande {
+    + execute(args : String[]) : void
+}
+
+abstract class BaseCommande {
+    # service : GamePlatformService
+    # nom : String
+    # description : String
+    + execute(args : String[]) : void
+}
+
+class CommandeCreerCompte
+class CommandeConnexion
+class CommandeAfficherCatalogue
+
+Commande <|.. BaseCommande
+BaseCommande <|-- CommandeCreerCompte
+BaseCommande <|-- CommandeConnexion
+BaseCommande <|-- CommandeAfficherCatalogue
+
+class ConsoleApp {
+    - commands : Map<String, Commande>
+    + run(args : String[]) : void
+}
+
+ConsoleApp o-- Commande
+
+' =========================
+' EXCEPTIONS (AJOUT OBLIGATOIRE)
+' =========================
+abstract class ApplicationException {
+    - message : String
+}
+
+class UtilisateurDejaExistantException
+class AuthentificationException
+class JeuIntrouvableException
+class AchatInterditException
+class PaiementRefuseException
+class RemboursementRefuseException
+class StockageException
+
+ApplicationException <|-- UtilisateurDejaExistantException
+ApplicationException <|-- AuthentificationException
+ApplicationException <|-- JeuIntrouvableException
+ApplicationException <|-- AchatInterditException
+ApplicationException <|-- PaiementRefuseException
+ApplicationException <|-- RemboursementRefuseException
+ApplicationException <|-- StockageException
+
+GamePlatformService ..> ApplicationException
+Commande ..> ApplicationException
+JsonStorage ..> StockageException
+MethodePaiement ..> PaiementRefuseException
+PolitiqueRemboursement ..> RemboursementRefuseException
+
 @enduml
