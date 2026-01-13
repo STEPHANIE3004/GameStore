@@ -11,7 +11,7 @@ public class AppData {
     private List<Utilisateur> utilisateurs = new ArrayList<>();
 
     // Catalogue complet des jeux
-    private List<JeuVideo> catalogue = new ArrayList<>();
+    private List<Jeu> catalogue = new ArrayList<>();
 
     // Constructeurs
     public AppData() {}
@@ -20,6 +20,6 @@ public class AppData {
     public List<Utilisateur> getUtilisateurs() { return utilisateurs; }
     public void setUtilisateurs(List<Utilisateur> utilisateurs) { this.utilisateurs = utilisateurs; }
 
-    public List<JeuVideo> getCatalogue() { return catalogue; }
-    public void setCatalogue(List<JeuVideo> catalogue) { this.catalogue = catalogue; }
+    public List<Jeu> getCatalogue() { return catalogue; }
+    public void setCatalogue(List<Jeu> catalogue) { this.catalogue = catalogue; }
 }

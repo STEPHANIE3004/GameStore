@@ -1,0 +1,88 @@
+package fr.esiea.gamestore.model;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+public class Utilisateur {
+    private UUID id;
+    private String pseudo;
+    private String email;
+    private String motDePasse;
+    private LocalDateTime dateInscription;
+
+    private List<Achat> historiqueAchats;
+
+    // CORRECTION : On stocke bien des LibraryItem
+    private List<LibraryItem> bibliotheque;
+
+    private double soldePortefeuille;
+
+    // 1. Constructeur vide (Pour Jackson)
+    public Utilisateur() {
+        // Initialisation des listes pour éviter les NullPointerException
+        this.historiqueAchats = new ArrayList<>();
+        this.bibliotheque = new ArrayList<>();
+    }
+
+    // 2. Constructeur normal
+    public Utilisateur(String pseudo, String email, String motDePasse) {
+        this.id = UUID.randomUUID();
+        this.pseudo = pseudo;
+        this.email = email;
+        this.motDePasse = motDePasse;
+        this.dateInscription = LocalDateTime.now();
+        this.historiqueAchats = new ArrayList<>();
+        // CORRECTION : new ArrayList<>() sans le mot "Jeu"
+        this.bibliotheque = new ArrayList<>();
+        this.soldePortefeuille = 0.0;
+    }
+
+    public void ajouterAchat(Achat achat) {
+        this.historiqueAchats.add(achat);
+
+        // CORRECTION : On vérifie si on possède le jeu, sinon on crée un nouveau LibraryItem
+        if (!possedeJeu(achat.getJeu())) {
+            this.bibliotheque.add(new LibraryItem(achat.getJeu()));
+        }
+    }
+
+    public boolean possedeJeu(Jeu jeu) {
+        // CORRECTION : On parcourt des LibraryItem, pas des Jeu
+        for (LibraryItem item : bibliotheque) {
+            // On regarde le jeu à l'intérieur de l'item
+            if (item.getJeu().getTitre().equalsIgnoreCase(jeu.getTitre())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // --- GETTERS ET SETTERS ---
+
+    public String getPseudo() { return pseudo; }
+    public void setPseudo(String pseudo) { this.pseudo = pseudo; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public String getMotDePasse() { return motDePasse; }
+    public void setMotDePasse(String motDePasse) { this.motDePasse = motDePasse; }
+
+    // CORRECTION : Le type de retour et le paramètre sont List<LibraryItem>
+    public List<LibraryItem> getBibliotheque() { return bibliotheque; }
+    public void setBibliotheque(List<LibraryItem> bibliotheque) { this.bibliotheque = bibliotheque; }
+
+    public List<Achat> getHistoriqueAchats() { return historiqueAchats; }
+    public void setHistoriqueAchats(List<Achat> historiqueAchats) { this.historiqueAchats = historiqueAchats; }
+
+    public double getSoldePortefeuille() { return soldePortefeuille; }
+    public void setSoldePortefeuille(double soldePortefeuille) { this.soldePortefeuille = soldePortefeuille; }
+
+    public UUID getId() { return id; } // Utile parfois
+    public void setId(UUID id) { this.id = id; }
+
+    public LocalDateTime getDateInscription() { return dateInscription; }
+    public void setDateInscription(LocalDateTime dateInscription) { this.dateInscription = dateInscription; }
+}

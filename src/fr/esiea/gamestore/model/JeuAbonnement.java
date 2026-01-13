@@ -1,10 +1,16 @@
 package fr.esiea.gamestore.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.LocalDate;
 
 public class JeuAbonnement extends Jeu implements IEnLigne {
     private double fraisMensuels;
     private String periodicite;
+
+    public JeuAbonnement() {
+        super();
+    }
 
     public JeuAbonnement(String titre, String studio, String genre, LocalDate dateSortie, double prix, double fraisMensuels) {
         super(titre, studio, genre, dateSortie, prix);
@@ -21,5 +27,12 @@ public class JeuAbonnement extends Jeu implements IEnLigne {
     public boolean connecterServeur() { return true; }
 
     @Override
+    @JsonIgnore
     public int getPingMoyen() { return 15; }
+
+    public double getFraisMensuels() { return fraisMensuels; }
+    public void setFraisMensuels(double fraisMensuels) { this.fraisMensuels = fraisMensuels; }
+    public String getPeriodicite() { return periodicite; }
+    public void setPeriodicite(String periodicite) { this.periodicite = periodicite; }
+
 }

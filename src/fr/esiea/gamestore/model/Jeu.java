@@ -1,17 +1,37 @@
 package fr.esiea.gamestore.model;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
+
+// 1. Indique qu'on va ajouter une propriété "type" dans le JSON pour reconnaitre la classe
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.PROPERTY,
+        property = "typeJeu"
+)
+// 2. Liste les liens entre le nom "string" et la classe Java
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = JeuSolo.class, name = "SOLO"),
+        @JsonSubTypes.Type(value = JeuMulti.class, name = "MULTI"),
+        @JsonSubTypes.Type(value = JeuAbonnement.class, name = "ABONNEMENT"),
+        @JsonSubTypes.Type(value = JeuIndependant.class, name = "INDEPENDANT")
+})
+
 public abstract class Jeu implements Serializable {
-    private final UUID id;
+    private UUID id;
     private String titre;
     private String studio;
     private String genre;
     private LocalDate dateSortie;
     private double prix;
+
+    public Jeu() {
+    }
 
     public Jeu(String titre, String studio, String genre, LocalDate dateSortie, double prix) {
         this.id = UUID.randomUUID();

@@ -4,10 +4,13 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 public class Achat {
-    private final UUID idTransaction;
+    private UUID idTransaction;
     private Double prix;
     private LocalDateTime dateAchat;
     private Jeu jeu;
+
+    public Achat() {
+    }
 
     public Achat(Jeu jeu, Double prix) {
         this.idTransaction = UUID.randomUUID();

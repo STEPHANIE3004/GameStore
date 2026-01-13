@@ -1,5 +1,3 @@
-package fr.esiea.gamestore.main;
-
 import fr.esiea.gamestore.model.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -74,4 +72,4 @@ public class TestModele {
 
         System.out.println("\n=== FIN DES TESTS ===");
     }
-}a
+}
