@@ -4,14 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Conteneur de données pour la persistance JSON.
  * Regroupe les utilisateurs et le catalogue pour une sauvegarde unique.
  */
 public class AppData {
-    // Liste des utilisateurs inscrits (Exigence 2)
+    // Liste des utilisateurs inscrits
     private List<Utilisateur> utilisateurs = new ArrayList<>();
 
-    // Catalogue complet des jeux (Exigence 1)
+    // Catalogue complet des jeux
     private List<JeuVideo> catalogue = new ArrayList<>();
 
     // Constructeurs
