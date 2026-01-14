@@ -1,7 +1,6 @@
 package fr.esiea.gamestore.service;
 
 import fr.esiea.gamestore.model.*;
-import fr.esiea.gamestore.model.*;
 
 import java.util.*;
 import java.util.logging.Logger;
@@ -10,6 +9,11 @@ public class GamePlatformService {
     private static final Logger LOGGER = Logger.getLogger(GamePlatformService.class.getName());
     private final AppData appData;
     private Utilisateur utilisateurConnecte;
+
+    public GamePlatformService() {
+        this.appData = new AppData();
+        this.utilisateurConnecte = null;
+    }
 
     public GamePlatformService(AppData appData) {
         this.appData = appData;
