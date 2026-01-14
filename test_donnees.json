@@ -1,0 +1,61 @@
+{
+  "utilisateurs" : [ {
+    "id" : "261e2907-cb19-46be-9280-ec2fda6f6e64",
+    "pseudo" : "SauvegardeMan",
+    "email" : "save@test.fr",
+    "motDePasse" : "1234",
+    "dateInscription" : [ 2026, 1, 14, 9, 28, 4, 534740200 ],
+    "historiqueAchats" : [ {
+      "prix" : 29.99,
+      "dateAchat" : [ 2026, 1, 14, 9, 28, 4, 534740200 ],
+      "jeu" : {
+        "typeJeu" : "SOLO",
+        "id" : "00e50157-3f6a-4f93-b201-8c1ab67d6156",
+        "titre" : "The Witcher 3",
+        "studio" : "CD Projekt",
+        "genre" : "RPG",
+        "dateSortie" : [ 2015, 5, 19 ],
+        "prix" : 29.99,
+        "dureeVieEstimee" : 100,
+        "modeHistoire" : true
+      }
+    } ],
+    "bibliotheque" : [ {
+      "jeu" : {
+        "typeJeu" : "SOLO",
+        "id" : "00e50157-3f6a-4f93-b201-8c1ab67d6156",
+        "titre" : "The Witcher 3",
+        "studio" : "CD Projekt",
+        "genre" : "RPG",
+        "dateSortie" : [ 2015, 5, 19 ],
+        "prix" : 29.99,
+        "dureeVieEstimee" : 100,
+        "modeHistoire" : true
+      },
+      "progression" : 0,
+      "tempsJeu" : 0.0
+    } ],
+    "soldePortefeuille" : 0.0
+  } ],
+  "catalogue" : [ {
+    "typeJeu" : "SOLO",
+    "id" : "00e50157-3f6a-4f93-b201-8c1ab67d6156",
+    "titre" : "The Witcher 3",
+    "studio" : "CD Projekt",
+    "genre" : "RPG",
+    "dateSortie" : [ 2015, 5, 19 ],
+    "prix" : 29.99,
+    "dureeVieEstimee" : 100,
+    "modeHistoire" : true
+  }, {
+    "typeJeu" : "MULTI",
+    "id" : "185b5fd1-ef9e-426c-80f6-d909dd66ae7e",
+    "titre" : "Valorant",
+    "studio" : "Riot",
+    "genre" : "FPS",
+    "dateSortie" : [ 2026, 1, 14 ],
+    "prix" : 0.0,
+    "nombreJoueursMax" : 10,
+    "crossPlatform" : true
+  } ]
+}

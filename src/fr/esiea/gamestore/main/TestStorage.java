@@ -4,14 +4,19 @@ import fr.esiea.gamestore.storage.JsonStorage;
 import fr.esiea.gamestore.model.*;
 import java.io.File;
 import java.time.LocalDate;
+import fr.esiea.gamestore.logging.AppLogger;
+import java.util.*;
+import java.util.logging.Logger;
 
 public class TestStorage {
+    private static final Logger LOGGER = Logger.getLogger(TestStorage.class.getName());
     public static void main(String[] args) {
-        System.out.println("=== TEST PERSISTANCE JSON (JACKSON) ===");
+        AppLogger.setup();
+        LOGGER.info("==========Début du test===========");
 
         try {
             // 1. Préparation des données
-            System.out.println("1. Création des données en mémoire...");
+            LOGGER.info("1. Création des données en mémoire");
             AppData data = new AppData();
 
             Jeu jeu1 = new JeuSolo("The Witcher 3", "CD Projekt", "RPG", LocalDate.of(2015, 5, 19), 29.99, 100, true);
@@ -28,7 +33,7 @@ public class TestStorage {
             JsonStorage<AppData> storage = new JsonStorage<>();
             String fichierTest = "test_donnees.json";
 
-            System.out.println("2. Sauvegarde dans " + fichierTest + "...");
+            LOGGER.info("2. Sauvegarde dans le fichier");;
             storage.sauvegarder(fichierTest, data);
 
             File f = new File(fichierTest);
@@ -39,7 +44,7 @@ public class TestStorage {
             }
 
             // 3. Chargement (Preuve que ça marche)
-            System.out.println("3. Chargement des données depuis le fichier...");
+            LOGGER.info("3. Chargement des données depuis le fichier");
             AppData dataChargee = storage.charger(fichierTest, AppData.class);
 
             if (dataChargee != null) {
@@ -62,8 +67,8 @@ public class TestStorage {
             }
 
         } catch (Exception e) {
+            LOGGER.severe("Echec du test : " + e.getMessage());
             e.printStackTrace();
-            System.out.println("❌ ECHEC DU TEST : " + e.getMessage());
         }
     }
 }
