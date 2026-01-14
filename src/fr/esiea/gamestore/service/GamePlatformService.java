@@ -1,15 +1,17 @@
 package fr.esiea.gamestore.service;
 
-import fr.esiea.gamestore.mode.*;
+import fr.esiea.gamestore.model.*;
+import fr.esiea.gamestore.model.*;
 
 import java.util.*;
+import java.util.logging.Logger;
 
-public class ServicePlatform {
-    private static final Logger LOGGER = Logger.getLogger(ServicePlatform.class.getName());
+public class GamePlatformService {
+    private static final Logger LOGGER = Logger.getLogger(GamePlatformService.class.getName());
     private final AppData appData;
     private Utilisateur utilisateurConnecte;
 
-    public ServicePlatform(AppData appData) {
+    public GamePlatformService(AppData appData) {
         this.appData = appData;
         this.utilisateurConnecte = null;
     }
@@ -23,12 +25,12 @@ public class ServicePlatform {
         }
 
         Utilisateur nouv = new Utilisateur(pseudo, email, motDePasse);
-        appData.getUtilisateurs().add(nouveau);
+        appData.getUtilisateurs().add(nouv);
         LOGGER.info("Nouvel utilisateur inscrit : " + pseudo);
         this.utilisateurConnecte = nouv;
     }
 
-    public boolean connecter(String pseudo, String motDePasse) {
+    public void connecter(String pseudo, String motDePasse) {
         Optional<Utilisateur> userOpt = appData.getUtilisateurs().stream().filter(u -> u.getPseudo().equalsIgnoreCase(pseudo)).findFirst();
 
         if (userOpt.isPresent() && userOpt.get().getMotDePasse().equals(motDePasse)) {
