@@ -1,7 +1,17 @@
+/**
+ * Contient les classes de données (POJO) représentant les entités du jeu.
+ * <p>
+ * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
+ * </p>
+ */
 package fr.esiea.gamestore.model;
 
 import java.io.Serializable;
 
+/**
+ * Représente un jeu possédé par un utilisateur, avec sa progression.
+ * Associe un objet {@link Jeu} à des données de joueur (temps de jeu, % fini).
+ */
 public class LibraryItem implements Serializable {
     private Jeu jeu;
     private float tempsJeuHeures;
@@ -20,6 +30,10 @@ public class LibraryItem implements Serializable {
 
     // --- MÉTHODES MÉTIER ---
 
+    /**
+     * Ajoute du temps de jeu au compteur existant.
+     * @param heures Le nombre d'heures à ajouter (peut être décimal).
+     */
     public void ajouterTempsJeu(float heures) {
         this.tempsJeuHeures += heures;
     }

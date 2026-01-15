@@ -1,0 +1,9 @@
+unnamed package
+fr.esiea.gamestore
+fr.esiea.gamestore.exception
+fr.esiea.gamestore.logging
+fr.esiea.gamestore.main
+fr.esiea.gamestore.model
+fr.esiea.gamestore.service
+fr.esiea.gamestore.storage
+fr.esiea.gamestore.utils

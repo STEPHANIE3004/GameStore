@@ -1,3 +1,7 @@
+/**
+ * Point d'entrée de l'application.
+ * Contient le Launcher principal (CLI) et les classes de tests manuels.
+ */
 package fr.esiea.gamestore.main;
 
 import fr.esiea.gamestore.logging.AppLogger;
@@ -7,6 +11,13 @@ import fr.esiea.gamestore.storage.JsonStorage;
 import java.io.File;
 import java.util.logging.Logger;
 
+/**
+ * Classe de test unitaire pour valider le fonctionnement du stockage JSON.
+ * <p>
+ * Vérifie la création du fichier, la sérialisation des objets et la relecture.
+ * Ne fait pas partie de l'application finale utilisateur.
+ * </p>
+ */
 public class TestStorage {
 
     private static final Logger LOGGER = Logger.getLogger(TestStorage.class.getName());

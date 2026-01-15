@@ -1,3 +1,9 @@
+/**
+ * Contient les classes de données (POJO) représentant les entités du jeu.
+ * <p>
+ * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
+ * </p>
+ */
 package fr.esiea.gamestore.model;
 
 import java.time.LocalDateTime;
@@ -7,6 +13,13 @@ import java.util.Objects;
 import java.util.UUID;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Représente un utilisateur enregistré sur la plateforme.
+ * <p>
+ * Contient les informations personnelles, le solde du portefeuille,
+ * la bibliothèque de jeux achetés et l'historique d'activité.
+ * </p>
+ */
 public class Utilisateur {
     private UUID id;
     private String pseudo;
@@ -44,6 +57,10 @@ public class Utilisateur {
         ajouterActivite("Création du compte");
     }
 
+    /**
+     * Ajoute un jeu à la bibliothèque de l'utilisateur.
+     * @param achat L'objet Achat contenant le jeu et le prix payé.
+     */
     public void ajouterAchat(Achat achat) {
         this.historiqueAchats.add(achat);
 
@@ -53,6 +70,11 @@ public class Utilisateur {
         }
     }
 
+    /**
+     * Vérifie si l'utilisateur possède déjà un jeu spécifique.
+     * @param jeu Le jeu à vérifier.
+     * @return true si le jeu est dans la bibliothèque, sinon false.
+     */
     public boolean possedeJeu(Jeu jeu) {
         // On parcourt des LibraryItem
         for (LibraryItem item : bibliotheque) {

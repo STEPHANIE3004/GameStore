@@ -1,7 +1,20 @@
+/**
+ * Contient les classes de données (POJO) représentant les entités du jeu.
+ * <p>
+ * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
+ * </p>
+ */
 package fr.esiea.gamestore.model;
 
 import java.time.LocalDate;
 
+/**
+ * Représente un jeu conçu pour une expérience solo.
+ * <p>
+ * Ajoute des informations spécifiques comme la durée de vie estimée
+ * et la présence d'un mode histoire.
+ * </p>
+ */
 public class JeuSolo extends Jeu {
     private int dureeVieEstimee;
     private boolean modeHistoire;

@@ -1,9 +1,21 @@
+/**
+ * Contient les classes de données (POJO) représentant les entités du jeu.
+ * <p>
+ * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
+ * </p>
+ */
 package fr.esiea.gamestore.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDate;
 
+/**
+ * Représente un jeu nécessitant un abonnement récurrent (MMORPG, etc.).
+ * <p>
+ * En plus du prix d'achat (souvent nul ou faible), il possède un coût mensuel.
+ * </p>
+ */
 public class JeuAbonnement extends Jeu implements IEnLigne {
     private double fraisMensuels;
     private String periodicite;

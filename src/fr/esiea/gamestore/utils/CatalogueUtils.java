@@ -1,3 +1,6 @@
+/**
+ * Classes utilitaires génériques (Tri, Formatage...).
+ */
 package fr.esiea.gamestore.utils;
 
 import fr.esiea.gamestore.model.Jeu;
@@ -7,7 +10,7 @@ import java.util.List;
 
 /**
  * Classe générique pour gérer des listes de Jeux.
- * <T extends Jeu> signifie : "Cette classe travaille avec n'importe quel objet,
+ * &lt;T extends Jeu&gt; signifie : "Cette classe travaille avec n'importe quel objet,
  * tant que c'est un Jeu ou un de ses enfants".
  */
 public class CatalogueUtils<T extends Jeu> {

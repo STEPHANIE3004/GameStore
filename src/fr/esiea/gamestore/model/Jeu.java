@@ -1,3 +1,9 @@
+/**
+ * Contient les classes de données (POJO) représentant les entités du jeu.
+ * <p>
+ * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
+ * </p>
+ */
 package fr.esiea.gamestore.model;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -22,6 +28,14 @@ import java.util.UUID;
         @JsonSubTypes.Type(value = JeuIndependant.class, name = "INDEPENDANT")
 })
 
+/**
+ * Classe abstraite représentant un jeu vidéo générique.
+ * <p>
+ * Cette classe sert de base à tous les types de jeux (Solo, Multi, etc.)
+ * et définit les propriétés communes (titre, prix, studio...).
+ * Elle gère aussi le polymorphisme pour la sérialisation JSON.
+ * </p>
+ */
 public abstract class Jeu implements Serializable {
     private UUID id;
     private String titre;
@@ -45,6 +59,9 @@ public abstract class Jeu implements Serializable {
     public abstract void afficherDetails();
 
     // Getters
+    /**
+     * @return L'identifiant unique du jeu (UUID).
+     */
     public UUID getId() { return id; }
     public String getTitre() { return titre; }
     public String getStudio() { return studio; } // Correction de l'erreur "symbol variable studio"

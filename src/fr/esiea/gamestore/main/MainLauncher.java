@@ -1,4 +1,8 @@
-//package fr.esiea.gamestore;
+/**
+ * Point d'entrée de l'application.
+ * Contient le Launcher principal (CLI) et les classes de tests manuels.
+ */
+package fr.esiea.gamestore;
 
 import fr.esiea.gamestore.exception.*;
 import fr.esiea.gamestore.logging.AppLogger;
@@ -10,6 +14,17 @@ import fr.esiea.gamestore.utils.CatalogueUtils;
 
 import java.util.Scanner;
 
+/**
+ * Point d'entrée principal de l'application GameStore (Mode Console).
+ * <p>
+ * Cette classe contient la boucle principale (REPL) qui :
+ * </p>
+ * <ul>
+ * <li>Lit les commandes utilisateur (--g, --b, etc.)</li>
+ * <li>Appelle les méthodes du {@link fr.esiea.gamestore.service.GamePlatformService}</li>
+ * <li>Affiche les résultats formatés dans la console</li>
+ * </ul>
+ */
 public class MainLauncher {
 
     // Variable globale pour savoir qui est connecté

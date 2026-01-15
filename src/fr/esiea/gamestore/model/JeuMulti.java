@@ -1,9 +1,22 @@
+/**
+ * Contient les classes de données (POJO) représentant les entités du jeu.
+ * <p>
+ * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
+ * </p>
+ */
 package fr.esiea.gamestore.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDate;
 
+/**
+ * Représente un jeu multijoueur.
+ * <p>
+ * Précise le nombre maximum de joueurs simultanés et si le jeu est coopératif
+ * ou compétitif. Implémente souvent des fonctionnalités en ligne.
+ * </p>
+ */
 public class JeuMulti extends Jeu implements IEnLigne {
     private int maxJoueurs;
     private boolean modeCoop;

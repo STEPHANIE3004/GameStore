@@ -1,3 +1,10 @@
+/**
+ * Gère la persistance des données.
+ * <p>
+ * Contient les classes nécessaires pour sauvegarder et charger l'état de l'application
+ * dans des fichiers (JSON).
+ * </p>
+ */
 package fr.esiea.gamestore.storage;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,6 +38,11 @@ public class JsonStorage {
     // --- MÉTHODES STATIQUES (Ce que ton Service attend) ---
 
     // Sauvegarde AppData
+    /**
+     * Sauvegarde l'état complet de l'application dans un fichier JSON.
+     * @param donnees L'objet racine contenant tout le catalogue et les utilisateurs.
+     * @throws StockageException En cas d'erreur d'écriture (disque plein, droits...).
+     */
     public static void sauvegarder(AppData donnees) throws StockageException {
         try {
             // On écrit directement dans le fichier défini en haut
@@ -41,6 +53,11 @@ public class JsonStorage {
     }
 
     // Charge AppData
+    /**
+     * Charge les données depuis le fichier JSON par défaut.
+     * @return L'objet AppData reconstruit.
+     * @throws StockageException Si le fichier est corrompu ou illisible.
+     */
     public static AppData charger() throws StockageException {
         try {
             File fichier = new File(CHEMIN_FICHIER);

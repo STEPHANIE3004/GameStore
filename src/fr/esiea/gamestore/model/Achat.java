@@ -1,8 +1,21 @@
+/**
+ * Contient les classes de données (POJO) représentant les entités du jeu.
+ * <p>
+ * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
+ * </p>
+ */
 package fr.esiea.gamestore.model;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
+/**
+ * Représente une transaction d'achat effectuée par un utilisateur.
+ * <p>
+ * Contient la référence vers le jeu acheté, le prix payé au moment de l'achat
+ * (utile pour les remises) et la date de la transaction.
+ * </p>
+ */
 public class Achat {
     private UUID idTransaction;
     private Double prix;

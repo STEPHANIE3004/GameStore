@@ -1,3 +1,9 @@
+/**
+ * Contient la logique métier et les services de l'application.
+ * <p>
+ * C'est ici que sont gérés les achats, les calculs de prix et les règles de remboursement.
+ * </p>
+ */
 package fr.esiea.gamestore.service;
 
 import fr.esiea.gamestore.model.*;
@@ -10,6 +16,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.logging.Logger;
 
+/**
+ * Service central de l'application (Façade).
+ * <p>
+ * Cette classe orchestre toutes les opérations métier :
+ * inscription, connexion, recherche dans le catalogue, achat et remboursement.
+ * Elle fait le lien entre les données (Model) et l'interface (Main).
+ * </p>
+ */
 public class GamePlatformService {
     private AppData data;
     private PolitiquePrix politiquePrix = new PrixSansPromotion();

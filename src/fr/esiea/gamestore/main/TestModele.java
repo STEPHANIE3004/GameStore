@@ -3,6 +3,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Programme de test basique pour valider la structure des objets du modèle.
+ * Vérifie l'héritage et le polymorphisme des classes {@link fr.esiea.gamestore.model.Jeu}.
+ */
 public class TestModele {
     public static void main(String[] args) {
         System.out.println("=== DÉBUT DES TESTS DU MODÈLE ===\n");

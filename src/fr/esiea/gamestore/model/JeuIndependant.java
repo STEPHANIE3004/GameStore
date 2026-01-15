@@ -1,7 +1,19 @@
+/**
+ * Contient les classes de données (POJO) représentant les entités du jeu.
+ * <p>
+ * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
+ * </p>
+ */
 package fr.esiea.gamestore.model;
 
 import java.time.LocalDate;
 
+/**
+ * Représente un jeu indépendant ("Indie").
+ * <p>
+ * Met en avant le nom du développeur ou du petit studio via un badge spécifique.
+ * </p>
+ */
 public class JeuIndependant extends Jeu {
     private String badgeDeveloppeur;
 

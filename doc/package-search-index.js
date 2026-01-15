@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"fr.esiea.gamestore"},{"l":"fr.esiea.gamestore.exception"},{"l":"fr.esiea.gamestore.logging"},{"l":"fr.esiea.gamestore.main"},{"l":"fr.esiea.gamestore.model"},{"l":"fr.esiea.gamestore.service"},{"l":"fr.esiea.gamestore.storage"},{"l":"fr.esiea.gamestore.utils"}];updateSearchResults();
