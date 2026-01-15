@@ -3,7 +3,7 @@ package fr.esiea.gamestore.model;
 import java.time.LocalDate;
 
 public class JeuIndependant extends Jeu {
-    private String badgeDeveloppeur; // Ex: "Solo Dev", "Small Team"
+    private String badgeDeveloppeur;
 
     // Constructeur vide (Jackson)
     public JeuIndependant() {
@@ -21,6 +21,10 @@ public class JeuIndependant extends Jeu {
     }
 
     // Getters & Setters
-    public String getBadgeDeveloppeur() { return badgeDeveloppeur; }
-    public void setBadgeDeveloppeur(String badgeDeveloppeur) { this.badgeDeveloppeur = badgeDeveloppeur; }
+    public String getBadgeDeveloppeur() {
+        return badgeDeveloppeur;
+    }
+    public void setBadgeDeveloppeur(String badgeDeveloppeur) {
+        this.badgeDeveloppeur = badgeDeveloppeur;
+    }
 }

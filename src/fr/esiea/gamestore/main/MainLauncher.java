@@ -70,7 +70,6 @@ public class MainLauncher {
                         break;
 
                     // --- CATALOGUE ---
-                    // --- CATALOGUE (--g) ---
                     case "--g":
                         System.out.println("\n========================================");
                         System.out.println("       CATALOGUE DES JEUX (Trié)        ");
@@ -108,7 +107,7 @@ public class MainLauncher {
                         }
                         break;
 
-                    // --- BIBLIOTHEQUE (Nécessite connexion) ---
+                    // --- BIBLIOTHEQUE ---
                     case "--a":
                         verifierConnexion();
                         System.out.println("--- MA BIBLIOTHÈQUE ---");
@@ -122,7 +121,7 @@ public class MainLauncher {
                         }
                         break;
 
-                    // --- ACHAT (Nécessite connexion) ---
+                    // --- ACHAT ---
                     case "--b":
                         verifierConnexion();
                         System.out.println("Solde actuel : " + utilisateurConnecte.getSoldePortefeuille() + "€");

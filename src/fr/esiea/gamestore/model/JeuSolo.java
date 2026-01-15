@@ -22,9 +22,17 @@ public class JeuSolo extends Jeu {
         System.out.println("[SOLO] " + getTitre() + " - Durée: " + dureeVieEstimee + "h");
     }
 
-    public int getDureeVieEstimee() { return dureeVieEstimee; }
-    public void setDureeVieEstimee(int dureeVieEstimee) { this.dureeVieEstimee = dureeVieEstimee; }
-    public boolean isModeHistoire() { return modeHistoire; }
-    public void setModeHistoire(boolean modeHistoire) { this.modeHistoire = modeHistoire; }
+    public int getDureeVieEstimee() {
+        return dureeVieEstimee;
+    }
+    public void setDureeVieEstimee(int dureeVieEstimee) {
+        this.dureeVieEstimee = dureeVieEstimee;
+    }
+    public boolean isModeHistoire() {
+        return modeHistoire;
+    }
+    public void setModeHistoire(boolean modeHistoire) {
+        this.modeHistoire = modeHistoire;
+    }
 
 }

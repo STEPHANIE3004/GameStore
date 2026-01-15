@@ -6,6 +6,7 @@ import fr.esiea.gamestore.exception.*;
 import fr.esiea.gamestore.logging.AppLogger;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -13,7 +14,12 @@ public class GamePlatformService {
     private AppData data;
     private static final Logger LOGGER = Logger.getLogger(GamePlatformService.class.getName());
 
+    private PolitiquePrix politiquePrix;
+    private PolitiqueRemboursement politiqueRemboursement;
+
     public GamePlatformService() {
+        this.politiquePrix = new PrixSansPromotion();
+        this.politiqueRemboursement = new PolitiqueRemboursementSimple();
         // 1. On charge les données au démarrage
         try {
             this.data = JsonStorage.charger();
@@ -43,6 +49,10 @@ public class GamePlatformService {
                 sauvegarder();
             }
         }
+    }
+
+    public void setPolitiquePrix(PolitiquePrix politiquePrix) {
+        this.politiquePrix = politiquePrix;
     }
 
     // --- SAUVEGARDE ---
@@ -104,6 +114,9 @@ public class GamePlatformService {
         // B. Vérifier possession
         if (utilisateur.possedeJeu(jeuTrouve)) throw new AchatInterditException("Vous avez déjà ce jeu !");
 
+        // Utilisation de la politique de prix (Stratégie)
+        double prixFinal = politiquePrix.calculerPrix(jeuTrouve, LocalDateTime.now());
+
         // C. Vérifier solde
         if (utilisateur.getSoldePortefeuille() < jeuTrouve.getPrix()) {
             throw new PaiementRefuseException("Solde insuffisant (" + utilisateur.getSoldePortefeuille() + "€).");
@@ -111,7 +124,11 @@ public class GamePlatformService {
 
         // D. Transaction
         utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() - jeuTrouve.getPrix());
-        utilisateur.ajouterAchat(new Achat(jeuTrouve, jeuTrouve.getPrix()));
+        // On crée l'achat avec le prix réellement payé
+        Achat achat = new Achat(jeuTrouve, prixFinal);
+        utilisateur.ajouterAchat(achat);
+
+
         utilisateur.ajouterActivite("ACHAT : " + jeuTrouve.getTitre() + " (" + jeuTrouve.getPrix() + "€)");
         sauvegarder();
     }
@@ -130,38 +147,32 @@ public class GamePlatformService {
 
     // --- 6. REMBOURSEMENT (Défi #2) ---
     public void demanderRemboursement(Utilisateur utilisateur, String titreJeu) throws ApplicationException {
-        LibraryItem itemATrouver = null;
+        Achat achatTrouve = null;
 
-        // 1. On cherche le jeu dans la bibliothèque
-        for (LibraryItem item : utilisateur.getBibliotheque()) {
-            if (item.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
-                itemATrouver = item;
+        // On cherche l'achat dans l'historique de l'utilisateur
+        for (Achat a : utilisateur.getHistoriqueAchats()) {
+            if (a.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
+                achatTrouve = a;
                 break;
             }
         }
 
-        if (itemATrouver == null) {
-            throw new JeuIntrouvableException("Vous ne possédez pas ce jeu, remboursement impossible.");
+        if (achatTrouve == null) {
+            throw new JeuIntrouvableException("Aucun achat trouvé pour ce jeu.");
         }
 
-        // 2. Vérification des conditions (Max 2h de jeu)
-        if (itemATrouver.getTempsJeu() > 2.0) {
-            throw new RemboursementRefuseException("Refusé : Vous avez joué " + itemATrouver.getTempsJeu() + "h (Limite : 2h).");
+        // Utilisation de la politique de remboursement (Stratégie)
+        if (!politiqueRemboursement.peutRembourser(achatTrouve, LocalDateTime.now())) {
+            throw new RemboursementRefuseException("Les conditions de remboursement ne sont pas remplies.");
         }
 
-        // 3. Procédure de remboursement
-        double montantRembourse = itemATrouver.getJeu().getPrix();
+        // Procédure de remboursement
+        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() + achatTrouve.getPrix());
 
-        // A. On rend l'argent
-        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() + montantRembourse);
+        // Retrait de la bibliothèque
+        utilisateur.retirerJeu(achatTrouve.getJeu());
 
-        // B. On retire le jeu de la bibliothèque
-        utilisateur.getBibliotheque().remove(itemATrouver);
-
-        // C. (Optionnel) On pourrait aussi le retirer de l'historique, mais gardons la trace.
-        utilisateur.ajouterActivite("REMBOURSEMENT : " + titreJeu + " (+ " + montantRembourse + "€)");
-        
         sauvegarder();
-        LOGGER.info("Remboursement effectué pour " + utilisateur.getPseudo() + " : " + titreJeu);
+        LOGGER.info("Remboursement effectué : " + titreJeu + " pour " + utilisateur.getPseudo());
     }
 }

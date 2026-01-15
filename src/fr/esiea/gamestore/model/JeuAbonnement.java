@@ -14,7 +14,7 @@ public class JeuAbonnement extends Jeu implements IEnLigne {
 
     public JeuAbonnement(String titre, String studio, String genre, LocalDate dateSortie, double prix, double fraisMensuels) {
         super(titre, studio, genre, dateSortie, prix);
-        this.fraisMensuels = fraisMensuels; // Utilise bien ce nom, pas "fraisAbonnement"
+        this.fraisMensuels = fraisMensuels;
         this.periodicite = "Mensuel";
     }
 

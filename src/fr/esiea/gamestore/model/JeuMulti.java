@@ -30,8 +30,16 @@ public class JeuMulti extends Jeu implements IEnLigne {
     @JsonIgnore
     public int getPingMoyen() { return 25; }
 
-    public int getNombreJoueursMax() { return maxJoueurs; }
-    public void setNombreJoueursMax(int nombreJoueursMax) { this.maxJoueurs = nombreJoueursMax; }
-    public boolean isCrossPlatform() { return modeCoop; }
-    public void setCrossPlatform(boolean crossPlatform) { this.modeCoop = crossPlatform; }
+    public int getNombreJoueursMax() {
+        return maxJoueurs;
+    }
+    public void setNombreJoueursMax(int nombreJoueursMax) {
+        this.maxJoueurs = nombreJoueursMax;
+    }
+    public boolean isCrossPlatform() {
+        return modeCoop;
+    }
+    public void setCrossPlatform(boolean crossPlatform) {
+        this.modeCoop = crossPlatform;
+    }
 }
