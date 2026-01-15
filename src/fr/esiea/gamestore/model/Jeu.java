@@ -29,11 +29,11 @@ import java.util.UUID;
 })
 
 /**
- * Classe abstraite représentant un jeu vidéo générique.
+ * Classe abstraite représentant un jeu vidéo générique du catalogue.
  * <p>
- * Cette classe sert de base à tous les types de jeux (Solo, Multi, etc.)
- * et définit les propriétés communes (titre, prix, studio...).
- * Elle gère aussi le polymorphisme pour la sérialisation JSON.
+ * Cette classe définit les attributs communs à tous les jeux (titre, studio, genre, prix, date de sortie)
+ * et impose un contrat pour l'affichage des détails via la méthode {@link #afficherDetails()}.
+ * Elle sert de base pour le polymorphisme (JeuSolo, JeuMulti, etc.).
  * </p>
  */
 public abstract class Jeu implements Serializable {
