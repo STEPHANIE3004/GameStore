@@ -1,14 +1,24 @@
-package fr.esiea.gamestore;
+//package fr.esiea.gamestore;
+
+import fr.esiea.gamestore.exception.*;
+import fr.esiea.gamestore.logging.AppLogger;
+import fr.esiea.gamestore.model.*;
 import fr.esiea.gamestore.service.GamePlatformService;
+import fr.esiea.gamestore.utils.CatalogueUtils;
+
 import java.util.Scanner;
 
 public class MainLauncher {
 
+    // Variable globale pour savoir qui est connecté
+    private static Utilisateur utilisateurConnecte = null;
+
     public static void main(String[] args) {
+        // Initialisation Logger et Service
+        AppLogger.setup();
         GamePlatformService service = new GamePlatformService();
         Scanner scanner = new Scanner(System.in);
 
-        // Variable de contrôle pour maintenir l'application ouverte
         boolean enCours = true;
 
         System.out.println("========================================");
@@ -16,37 +26,169 @@ public class MainLauncher {
         System.out.println("========================================");
 
         while (enCours) {
-            System.out.print("\nEntrez une commande (--c, --i, --b, --exit) : ");
+            // Petit indicateur visuel pour savoir si on est connecté
+            if (utilisateurConnecte != null) {
+                System.out.print("\n[" + utilisateurConnecte.getPseudo() + "] ");
+            } else {
+                System.out.print("\n[Visiteur] ");
+            }
+
+            System.out.print("Entrez une commande (--h pour l'aide) : ");
             String commande = scanner.nextLine().trim();
 
-            switch (commande) {
+            try {
+                switch (commande) {
 
-                case "--c": // Cas de la CONNEXION
-                    System.out.println("[ACTION] Tentative de connexion...");
-                    break;
+                    // --- CREATION COMPTE ---
+                    case "--c":
+                        System.out.println("--- INSCRIPTION ---");
+                        System.out.print("Pseudo : ");
+                        String pseudo = scanner.nextLine();
+                        System.out.print("Email : ");
+                        String email = scanner.nextLine();
+                        System.out.print("Mot de passe : ");
+                        String mdp = scanner.nextLine();
 
-                case "--i": // Cas de l'INSCRIPTION
-                    System.out.println("[ACTION] Création d'un nouveau compte...");
-                    break;
+                        service.inscription(pseudo, email, mdp);
+                        System.out.println("✅ Compte créé avec succès ! Connectez-vous avec --i");
+                        break;
 
-                case "--b": // Cas de la BIBLIOTHÈQUE / CATALOGUE
-                    System.out.println("[ACTION] Affichage du catalogue de jeux...");
-                    break;
+                    // --- CONNEXION ---
+                    case "--i":
+                        System.out.println("--- CONNEXION ---");
+                        System.out.print("Email : ");
+                        String logEmail = scanner.nextLine();
+                        System.out.print("Mot de passe : ");
+                        String logMdp = scanner.nextLine();
 
-                case "--exit": // Cas de la FERMETURE
-                    System.out.println("Merci d'avoir utilisé GameStore. Fermeture...");
-                    // On change l'état de la variable pour briser la boucle while
-                    enCours = false;
-                    break;
+                        utilisateurConnecte = service.connexion(logEmail, logMdp);
+                        System.out.println("✅ Bonjour " + utilisateurConnecte.getPseudo() + " !");
+                        break;
 
-                default: // Cas où la commande n'est pas reconnue
-                    System.out.println("Erreur : Commande '" + commande + "' inconnue.");
-                    System.out.println("Utilisez --c (connexion), --i (inscription), --b (catalogue) ou --exit.");
-                    break;
+                    // --- CATALOGUE ---
+                    case "--g":
+                        System.out.println("--- CATALOGUE JEUX (Trié par prix) ---");
+                        // 1. Utilisation de la généricité pour trier
+                        CatalogueUtils<Jeu> trieur = new CatalogueUtils<>();
+                        trieur.trierParPrix(service.getCatalogue());
+
+                        for (Jeu j : service.getCatalogue()) {
+                            String type = j.getClass().getSimpleName().replace("Jeu", "");
+                            System.out.println(String.format("- %-20s | %6.2f€ | [%s]",
+                                    j.getTitre(), j.getPrix(), type));
+                        }
+                        break;
+
+                    // --- BIBLIOTHEQUE (Nécessite connexion) ---
+                    case "--a":
+                        verifierConnexion();
+                        System.out.println("--- MA BIBLIOTHÈQUE ---");
+                        if (utilisateurConnecte.getBibliotheque().isEmpty()) {
+                            System.out.println("(Vide)");
+                        } else {
+                            for (LibraryItem item : utilisateurConnecte.getBibliotheque()) {
+                                System.out.println("🎮 " + item.getJeu().getTitre() +
+                                        " | Progression: " + item.getProgression() + "%");
+                            }
+                        }
+                        break;
+
+                    // --- ACHAT (Nécessite connexion) ---
+                    case "--b":
+                        verifierConnexion();
+                        System.out.println("Solde actuel : " + utilisateurConnecte.getSoldePortefeuille() + "€");
+                        System.out.print("Nom du jeu à acheter : ");
+                        String jeuAchat = scanner.nextLine();
+
+                        // 2. Simulation du paiement (Exigence du sujet)
+                        System.out.println("--- PAIEMENT SÉCURISÉ ---");
+                        System.out.print("Entrez votre numéro de Carte Bancaire (fictif) : ");
+                        String cb = scanner.nextLine();
+
+                        if (cb.length() < 4) {
+                            System.out.println("❌ Paiement refusé : Numéro de carte invalide.");
+                        } else {
+                            System.out.println("⏳ Vérification auprès de la banque...");
+                            // On simule une petite attente
+                            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+
+                            // Si le paiement "passe", on lance la logique métier
+                            service.acheterJeu(utilisateurConnecte, jeuAchat);
+                            System.out.println("✅ Paiement accepté & Achat confirmé !");
+                        }
+                        break;
+
+                    // --- PROGRESSION (Nécessite connexion) ---
+                    case "--p":
+                        verifierConnexion();
+                        System.out.print("Nom du jeu : ");
+                        String jeuProg = scanner.nextLine();
+                        System.out.print("Nouveau pourcentage (0-100) : ");
+                        // Petite sécurité pour la saisie d'entier
+                        try {
+                            int purcent = Integer.parseInt(scanner.nextLine());
+                            service.mettreAJourProgression(utilisateurConnecte, jeuProg, purcent);
+                            System.out.println("✅ Progression sauvegardée.");
+                        } catch (NumberFormatException e) {
+                            System.out.println("❌ Erreur : Veuillez entrer un chiffre entier.");
+                        }
+                        break;
+
+                    // --- REMBOURSEMENT (--r) ---
+                    case "--r":
+                        verifierConnexion();
+                        System.out.println("--- DEMANDE DE REMBOURSEMENT ---");
+                        System.out.println("Politique : Remboursement possible si < 2 heures de jeu.");
+                        System.out.print("Nom du jeu à rembourser : ");
+                        String jeuRembourse = scanner.nextLine();
+
+                        service.demanderRemboursement(utilisateurConnecte, jeuRembourse);
+                        System.out.println("✅ Remboursement accepté ! Votre solde a été crédité.");
+                        break;
+
+                    // --- AIDE ---
+                    case "--h":
+                        afficherAide();
+                        break;
+
+                    // --- EXIT ---
+                    case "--exit":
+                        System.out.println("Sauvegarde et fermeture...");
+                        service.sauvegarder();
+                        enCours = false;
+                        break;
+
+                    default:
+                        System.out.println("❌ Commande inconnue. Tapez --h pour l'aide.");
+                }
+
+            } catch (ApplicationException e) {
+                // C'est ici qu'on capture TOUTES tes exceptions (PaiementRefuse, AchatInterdit...)
+                System.out.println("⛔ ERREUR : " + e.getMessage());
+            } catch (Exception e) {
+                System.out.println("🛑 Erreur inattendue : " + e.getMessage());
+                e.printStackTrace();
             }
         }
-
         scanner.close();
-        System.out.println("Application arrêtée avec succès.");
+    }
+
+    // Petite méthode utilitaire pour bloquer l'accès si pas connecté
+    private static void verifierConnexion() throws ApplicationException {
+        if (utilisateurConnecte == null) {
+            throw new AuthentificationException("Vous devez être connecté (--i) pour faire ça !");
+        }
+    }
+
+    private static void afficherAide() {
+        System.out.println("--- COMMANDES ---");
+        System.out.println(" --c : Inscription (Création compte)");
+        System.out.println(" --i : Connexion (Identification)");
+        System.out.println(" --g : Voir le Catalogue (Games)");
+        System.out.println(" --a : Voir ma Bibliothèque (Assets)");
+        System.out.println(" --b : Acheter un jeu (Buy)");
+        System.out.println(" --p : Mettre à jour Progression");
+        System.out.println(" --r : Demander un remboursement (Refund)");
+        System.out.println(" --exit : Quitter");
     }
 }

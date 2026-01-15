@@ -1,100 +1,150 @@
 package fr.esiea.gamestore.service;
 
 import fr.esiea.gamestore.model.*;
+import fr.esiea.gamestore.storage.JsonStorage;
+import fr.esiea.gamestore.exception.*;
+import fr.esiea.gamestore.logging.AppLogger;
 
-import java.util.*;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.logging.Logger;
 
 public class GamePlatformService {
+    private AppData data;
     private static final Logger LOGGER = Logger.getLogger(GamePlatformService.class.getName());
-    private final AppData appData;
-    private Utilisateur utilisateurConnecte;
 
     public GamePlatformService() {
-        this.appData = new AppData();
-        this.utilisateurConnecte = null;
-    }
-
-    public GamePlatformService(AppData appData) {
-        this.appData = appData;
-        this.utilisateurConnecte = null;
-    }
-
-    public void inscrire(String pseudo, String email, String motDePasse) {
-        boolean existe = appData.getUtilisateurs().stream().anyMatch(u -> u.getPseudo().equalsIgnoreCase(pseudo));
-
-        if (existe) {
-            LOGGER.warning("Inscription échouée : Pseudo '" + pseudo + "'déjà pris.");
-            throw new RuntimeException("Ce pseudo est déjà utilisé");
-        }
-
-        Utilisateur nouv = new Utilisateur(pseudo, email, motDePasse);
-        appData.getUtilisateurs().add(nouv);
-        LOGGER.info("Nouvel utilisateur inscrit : " + pseudo);
-        this.utilisateurConnecte = nouv;
-    }
-
-    public void connecter(String pseudo, String motDePasse) {
-        Optional<Utilisateur> userOpt = appData.getUtilisateurs().stream().filter(u -> u.getPseudo().equalsIgnoreCase(pseudo)).findFirst();
-
-        if (userOpt.isPresent() && userOpt.get().getMotDePasse().equals(motDePasse)) {
-            this.utilisateurConnecte = userOpt.get();
-            LOGGER.info("Connexion réusssie : " + pseudo);
-        }
-        else {
-            LOGGER.warning("Echec connexion pour : " + pseudo);
-            throw new RuntimeException("Identifiant ou mot de passe incorrect.");
+        // 1. On charge les données au démarrage
+        try {
+            this.data = JsonStorage.charger();
+            LOGGER.info("Données chargées.");
+        } catch (StockageException e) {
+            LOGGER.warning("Aucune donnée trouvée, création d'une base vide.");
+            this.data = new AppData();
+            // Ajoutons quelques jeux par défaut si vide pour tester
+            if(data.getCatalogue().isEmpty()) {
+                data.getCatalogue().add(new JeuSolo("The Witcher 3", "CDPR", "RPG", LocalDate.now(), 30.0, 100, true));
+                data.getCatalogue().add(new JeuMulti("Fortnite", "Epic", "Battle Royale", LocalDate.now(), 0.0, 100, true));
+                data.getCatalogue().add(new JeuIndependant("Hollow Knight", "Team Cherry", "Metroidvania", LocalDate.now(), 15.0, "Team Cherry"));
+                data.getCatalogue().add(new JeuAbonnement("World of Warcraft", "Blizzard", "MMO", LocalDate.now(), 49.99, 12.99));
+            }
         }
     }
 
-    public void deconnecter() {
-        if (this.utilisateurConnecte != null) {
-            LOGGER.info("Déconnexion de : " + this.utilisateurConnecte.getPseudo());
-            this.utilisateurConnecte = null;
+    // --- SAUVEGARDE ---
+    public void sauvegarder() {
+        try {
+            JsonStorage.sauvegarder(data);
+        } catch (StockageException e) {
+            System.err.println("Erreur sauvegarde : " + e.getMessage());
         }
     }
 
-    public boolean estConnecte() {
-        return this.utilisateurConnecte != null;
+    // --- 1. INSCRIPTION (--c) ---
+    public void inscription(String pseudo, String email, String mdp) throws UtilisateurDejaExistantException {
+        // Vérif doublon
+        for (Utilisateur u : data.getUtilisateurs()) {
+            if (u.getEmail().equalsIgnoreCase(email)) {
+                throw new UtilisateurDejaExistantException("Cet email est déjà pris !");
+            }
+        }
+        Utilisateur nouveau = new Utilisateur(pseudo, email, mdp);
+        // Cadeau de bienvenue : 50€
+        nouveau.setSoldePortefeuille(50.0);
+        data.getUtilisateurs().add(nouveau);
+        sauvegarder();
     }
 
-    public Utilisateur getUtilisateurConnecte() {
-        return utilisateurConnecte;
+    // --- 2. CONNEXION (--i) ---
+    public Utilisateur connexion(String email, String mdp) throws AuthentificationException {
+        for (Utilisateur u : data.getUtilisateurs()) {
+            if (u.getEmail().equalsIgnoreCase(email)) {
+                if (u.getMotDePasse().equals(mdp)) {
+                    return u; // Succès !
+                } else {
+                    throw new AuthentificationException("Mot de passe incorrect.");
+                }
+            }
+        }
+        throw new AuthentificationException("Aucun compte avec cet email.");
     }
 
-    public void acheterJeu(Jeu jeu, double montant) {
-        verifierConnexion();
-
-        if (utilisateurConnecte.possedeJeu(jeu)) {
-            LOGGER.warning("Achat refusé : jeu déjà possédé (" +jeu.getTitre() + ")");
-            throw new RuntimeException("Vous possédez déjà ce jeu !");
-        }
-
-        Achat nouvelAchat = new Achat(jeu, montant);
-        utilisateurConnecte.ajouterAchat(nouvelAchat);
-        LOGGER.info("Achat validé pour " + utilisateurConnecte.getPseudo() + " : " + jeu.getTitre());
+    // --- 3. CATALOGUE (--g) ---
+    public List<Jeu> getCatalogue() {
+        return data.getCatalogue();
     }
 
-    public void mettreAJourProgression(Jeu jeu, int progression, float heuresAjoutees) {
-        verifierConnexion();
-
-        Optional<LibraryItem> itemOpt = utilisateurConnecte.getBibliotheque().stream().filter(item -> item.getJeu().getTitre().equalsIgnoreCase(jeu.getTitre())).findFirst();
-
-        if (itemOpt.isPresent()) {
-            LibraryItem item = itemOpt.get();
-            item.setProgression(progression);
-            item.ajouterTempsJeu(heuresAjoutees);
-            LOGGER.info("Progression sauvée : " + progression + "% sur " + jeu.getTitre());
+    // --- 4. ACHAT (--b) ---
+    public void acheterJeu(Utilisateur utilisateur, String titreJeu) throws ApplicationException {
+        // A. Trouver le jeu
+        Jeu jeuTrouve = null;
+        for (Jeu j : data.getCatalogue()) {
+            if (j.getTitre().equalsIgnoreCase(titreJeu)) {
+                jeuTrouve = j;
+                break;
+            }
         }
-        else {
-            throw new RuntimeException("Erreur : Jeu non trouvé dans la bibliothèque.");
+        if (jeuTrouve == null) throw new JeuIntrouvableException("Jeu inconnu au catalogue.");
+
+        // B. Vérifier possession
+        if (utilisateur.possedeJeu(jeuTrouve)) throw new AchatInterditException("Vous avez déjà ce jeu !");
+
+        // C. Vérifier solde
+        if (utilisateur.getSoldePortefeuille() < jeuTrouve.getPrix()) {
+            throw new PaiementRefuseException("Solde insuffisant (" + utilisateur.getSoldePortefeuille() + "€).");
         }
 
+        // D. Transaction
+        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() - jeuTrouve.getPrix());
+        utilisateur.ajouterAchat(new Achat(jeuTrouve, jeuTrouve.getPrix()));
+        sauvegarder();
     }
 
-    public void verifierConnexion() {
-        if (this.utilisateurConnecte == null) {
-            throw new RuntimeException("Action impossibe : Aucun utilisateur connecté.");
+    // --- 5. PROGRESSION (--p) ---
+    public void mettreAJourProgression(Utilisateur utilisateur, String titreJeu, int pourcentage) throws ApplicationException {
+        for (LibraryItem item : utilisateur.getBibliotheque()) {
+            if (item.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
+                item.setProgression(pourcentage);
+                sauvegarder(); // Important de sauvegarder l'état
+                return;
+            }
         }
+        throw new JeuIntrouvableException("Vous ne possédez pas ce jeu.");
+    }
+
+    // --- 6. REMBOURSEMENT (Défi #2) ---
+    public void demanderRemboursement(Utilisateur utilisateur, String titreJeu) throws ApplicationException {
+        LibraryItem itemATrouver = null;
+
+        // 1. On cherche le jeu dans la bibliothèque
+        for (LibraryItem item : utilisateur.getBibliotheque()) {
+            if (item.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
+                itemATrouver = item;
+                break;
+            }
+        }
+
+        if (itemATrouver == null) {
+            throw new JeuIntrouvableException("Vous ne possédez pas ce jeu, remboursement impossible.");
+        }
+
+        // 2. Vérification des conditions (Max 2h de jeu)
+        if (itemATrouver.getTempsJeu() > 2.0) {
+            throw new RemboursementRefuseException("Refusé : Vous avez joué " + itemATrouver.getTempsJeu() + "h (Limite : 2h).");
+        }
+
+        // 3. Procédure de remboursement
+        double montantRembourse = itemATrouver.getJeu().getPrix();
+
+        // A. On rend l'argent
+        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() + montantRembourse);
+
+        // B. On retire le jeu de la bibliothèque
+        utilisateur.getBibliotheque().remove(itemATrouver);
+
+        // C. (Optionnel) On pourrait aussi le retirer de l'historique, mais gardons la trace.
+
+        sauvegarder();
+        LOGGER.info("Remboursement effectué pour " + utilisateur.getPseudo() + " : " + titreJeu);
     }
 }

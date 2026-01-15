@@ -3,39 +3,55 @@ package fr.esiea.gamestore.storage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import fr.esiea.gamestore.exception.StockageException;
+import fr.esiea.gamestore.model.AppData; // On cible AppData directement
+
 import java.io.File;
 import java.io.IOException;
 
 /**
- * Classe générique pour la gestion de la persistance JSON.
- * @param <T> Le type d'objet (AppData, Utilisateur, etc.)
+ * Classe utilitaire statique pour la gestion de la persistance JSON.
+ * Elle est maintenant spécifique à AppData pour simplifier le Service.
  */
-public class JsonStorage<T> { // <T> active la généricité
-    private final ObjectMapper mapper;
+public class JsonStorage {
 
-    public JsonStorage() {
-        this.mapper = new ObjectMapper();
-        // Module nécessaire pour gérer les dates (ex: date d'inscription)
-        this.mapper.registerModule(new JavaTimeModule());
+    // 1. On définit le fichier ici (plus besoin de le passer en paramètre)
+    private static final String CHEMIN_FICHIER = "donnees_gamestore.json";
+
+    // 2. Le Mapper est static pour être partagé
+    private static final ObjectMapper mapper = new ObjectMapper();
+
+    static {
+        // Bloc d'initialisation statique pour le module de dates
+        mapper.registerModule(new JavaTimeModule());
     }
 
-    // Sauvegarde les données dans le fichier JSON
-    public void sauvegarder(String chemin, T donnees) throws StockageException {
+    // Constructeur privé pour empêcher le 'new JsonStorage()'
+    private JsonStorage() {}
+
+    // --- MÉTHODES STATIQUES (Ce que ton Service attend) ---
+
+    // Sauvegarde AppData
+    public static void sauvegarder(AppData donnees) throws StockageException {
         try {
-            mapper.writerWithDefaultPrettyPrinter().writeValue(new File(chemin), donnees);
+            // On écrit directement dans le fichier défini en haut
+            mapper.writerWithDefaultPrettyPrinter().writeValue(new File(CHEMIN_FICHIER), donnees);
         } catch (IOException e) {
-            throw new StockageException("Erreur lors de l'écriture du fichier JSON", e);
+            throw new StockageException("Erreur lors de l'écriture du fichier JSON : " + e.getMessage());
         }
     }
 
-    // Lit depuis le fichier JSON
-    public T charger(String chemin, Class<T> type) throws StockageException {
+    // Charge AppData
+    public static AppData charger() throws StockageException {
         try {
-            File fichier = new File(chemin);
-            if (!fichier.exists()) return null;
-            return mapper.readValue(fichier, type);
+            File fichier = new File(CHEMIN_FICHIER);
+            if (!fichier.exists()) {
+                // Si le fichier n'existe pas, on renvoie un AppData vide ou on lance une exception
+                // Ici, on lance une exception pour que le Service crée la base vide
+                throw new StockageException("Fichier introuvable");
+            }
+            return mapper.readValue(fichier, AppData.class);
         } catch (IOException e) {
-            throw new StockageException("Erreur lors de la lecture du fichier JSON", e);
+            throw new StockageException("Erreur lors de la lecture du fichier JSON : " + e.getMessage());
         }
     }
 }

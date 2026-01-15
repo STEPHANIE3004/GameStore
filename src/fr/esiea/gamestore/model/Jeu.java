@@ -57,11 +57,11 @@ public abstract class Jeu implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Jeu jeu = (Jeu) o;
-        return Objects.equals(id, jeu.id);
+        return Objects.equals(id, jeu.id) && Objects.equals(titre, jeu.titre);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(id,titre);
     }
 }
