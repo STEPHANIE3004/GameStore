@@ -1,6 +1,3 @@
-/**
- * Classes utilitaires génériques (Tri, Formatage...).
- */
 package fr.esiea.gamestore.utils;
 
 import fr.esiea.gamestore.model.Jeu;

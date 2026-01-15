@@ -1,3 +1,5 @@
+package fr.esiea.gamestore.main;
+
 import fr.esiea.gamestore.model.*;
 import java.time.LocalDate;
 import java.util.ArrayList;

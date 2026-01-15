@@ -1,9 +1,3 @@
-/**
- * Contient la logique métier et les services de l'application.
- * <p>
- * C'est ici que sont gérés les achats, les calculs de prix et les règles de remboursement.
- * </p>
- */
 package fr.esiea.gamestore.service;
 
 import fr.esiea.gamestore.model.Achat;
@@ -26,8 +20,7 @@ public class PolitiqueRemboursementSimple implements PolitiqueRemboursement {
         // 1. Calculer le nombre de jours écoulés depuis l'achat
         long joursEcoules = ChronoUnit.DAYS.between(achat.getDateAchat(), dateCourante);
 
-        // 2. Vérification des conditions de l'énoncé [cite: 45]
-        // Note : Pour le temps de jeu, il faudra lier cette méthode à la bibliothèque plus tard
+        // 2. Vérification des conditions de l'énoncé
         boolean delaiRespecte = joursEcoules <= maxJours;
 
         return delaiRespecte;

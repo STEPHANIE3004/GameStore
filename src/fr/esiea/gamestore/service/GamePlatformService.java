@@ -1,9 +1,3 @@
-/**
- * Contient la logique métier et les services de l'application.
- * <p>
- * C'est ici que sont gérés les achats, les calculs de prix et les règles de remboursement.
- * </p>
- */
 package fr.esiea.gamestore.service;
 
 import fr.esiea.gamestore.model.*;
@@ -16,13 +10,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.logging.Logger;
 
-import java.io.FileWriter;
-import java.io.IOException;
 import fr.esiea.gamestore.model.LibraryItem;
 
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
-import fr.esiea.gamestore.model.LibraryItem;
 
 /**
  * Service central de l'application (Façade).

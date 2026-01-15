@@ -1,4 +1,4 @@
-package fr.esiea.gamestore;
+package fr.esiea.gamestore.main;
 
 import fr.esiea.gamestore.model.*;
 import fr.esiea.gamestore.service.*;

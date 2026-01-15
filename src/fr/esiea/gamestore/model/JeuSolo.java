@@ -1,9 +1,3 @@
-/**
- * Contient les classes de données (POJO) représentant les entités du jeu.
- * <p>
- * Inclut les Jeux, les Utilisateurs, les Achats et les éléments de bibliothèque.
- * </p>
- */
 package fr.esiea.gamestore.model;
 
 import java.time.LocalDate;
@@ -23,7 +17,6 @@ public class JeuSolo extends Jeu {
         super();
     }
 
-    // ATTENTION : J'appelle bien la variable "studio" ici pour qu'elle corresponde au super(..., studio, ...)
     public JeuSolo(String titre, String studio, String genre, LocalDate dateSortie, double prix, int dureeVie, boolean histoire) {
         super(titre, studio, genre, dateSortie, prix);
         this.dureeVieEstimee = dureeVie;
