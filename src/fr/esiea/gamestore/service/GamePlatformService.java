@@ -16,6 +16,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.logging.Logger;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import fr.esiea.gamestore.model.LibraryItem;
+
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import fr.esiea.gamestore.model.LibraryItem;
+
 /**
  * Service central de l'application (Façade).
  * <p>
@@ -205,5 +213,53 @@ public class GamePlatformService {
 
         sauvegarder();
         LOGGER.info("Remboursement effectué : " + titreJeu + " pour " + utilisateur.getPseudo());
+    }
+
+    /**
+     * Génère un fichier HTML simple (sans CSS) de la bibliothèque.
+     */
+    public void genererRecapitulatifHTML(Utilisateur utilisateur) {
+        String nomFichier = "export_" + utilisateur.getPseudo() + ".html";
+
+        StringBuilder html = new StringBuilder();
+
+        // 1. On précise l'encodage pour le navigateur
+        html.append("<!DOCTYPE html>");
+        html.append("<html><head><meta charset='UTF-8'></head><body>");
+
+        html.append("<h1>Bibliothèque de ").append(utilisateur.getPseudo()).append("</h1>");
+
+        if (utilisateur.getBibliotheque().isEmpty()) {
+            html.append("<p>Aucun jeu possédé.</p>");
+        } else {
+            html.append("<table border='1' cellpadding='5' style='border-collapse: collapse;'>");
+
+            html.append("<tr>");
+            html.append("<th>Titre</th>");
+            html.append("<th>Studio</th>");
+            html.append("<th>Genre</th>");
+            html.append("<th>Temps de jeu</th>");
+            html.append("</tr>");
+
+            for (LibraryItem item : utilisateur.getBibliotheque()) {
+                html.append("<tr>");
+                html.append("<td>").append(item.getJeu().getTitre()).append("</td>");
+                html.append("<td>").append(item.getJeu().getStudio()).append("</td>");
+                html.append("<td>").append(item.getJeu().getGenre()).append("</td>");
+                html.append("<td>").append(item.getTempsJeu()).append(" h</td>");
+                html.append("</tr>");
+            }
+            html.append("</table>");
+        }
+
+        html.append("</body></html>");
+
+        // 2. On force l'écriture du fichier en UTF-8 côté Java
+        try (PrintWriter writer = new PrintWriter(nomFichier, StandardCharsets.UTF_8)) {
+            writer.write(html.toString());
+            System.out.println("✅ Export réussi : " + nomFichier);
+        } catch (Exception e) {
+            System.err.println("❌ Erreur export : " + e.getMessage());
+        }
     }
 }

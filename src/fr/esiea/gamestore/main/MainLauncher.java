@@ -234,6 +234,12 @@ public class MainLauncher {
                         System.out.println("==============================================");
                         break;
 
+                    // --- EXPORT HTML (1 Point) ---
+                    case "--export":
+                        verifierConnexion(); // On doit être connecté pour exporter SA bibliothèque
+                        service.genererRecapitulatifHTML(utilisateurConnecte);
+                        break;
+
                     // --- AIDE ---
                     case "--h":
                         afficherAide();
@@ -277,6 +283,7 @@ public class MainLauncher {
         System.out.println(" --b : Acheter un jeu (Buy)");
         System.out.println(" --p : Mettre à jour Progression");
         System.out.println(" --r : Demander un remboursement (Refund)");
+        System.out.println(" --export : Exporter ma bibliothèque en HTML");
         System.out.println(" --trace : Voir l'historique complet (Achats, Connexion, Remboursement)");
         System.out.println(" --exit : Quitter");
     }
