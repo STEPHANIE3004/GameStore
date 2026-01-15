@@ -74,6 +74,7 @@ public class GamePlatformService {
         for (Utilisateur u : data.getUtilisateurs()) {
             if (u.getEmail().equalsIgnoreCase(email)) {
                 if (u.getMotDePasse().equals(mdp)) {
+                    u.ajouterActivite("Connexion réussie");
                     return u; // Succès !
                 } else {
                     throw new AuthentificationException("Mot de passe incorrect.");
@@ -111,6 +112,7 @@ public class GamePlatformService {
         // D. Transaction
         utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() - jeuTrouve.getPrix());
         utilisateur.ajouterAchat(new Achat(jeuTrouve, jeuTrouve.getPrix()));
+        utilisateur.ajouterActivite("ACHAT : " + jeuTrouve.getTitre() + " (" + jeuTrouve.getPrix() + "€)");
         sauvegarder();
     }
 
@@ -157,7 +159,8 @@ public class GamePlatformService {
         utilisateur.getBibliotheque().remove(itemATrouver);
 
         // C. (Optionnel) On pourrait aussi le retirer de l'historique, mais gardons la trace.
-
+        utilisateur.ajouterActivite("REMBOURSEMENT : " + titreJeu + " (+ " + montantRembourse + "€)");
+        
         sauvegarder();
         LOGGER.info("Remboursement effectué pour " + utilisateur.getPseudo() + " : " + titreJeu);
     }

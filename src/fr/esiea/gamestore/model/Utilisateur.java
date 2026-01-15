@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.time.format.DateTimeFormatter;
 
 public class Utilisateur {
     private UUID id;
@@ -12,6 +13,7 @@ public class Utilisateur {
     private String email;
     private String motDePasse;
     private LocalDateTime dateInscription;
+    private List<String> journalActivite;
 
     private List<Achat> historiqueAchats;
 
@@ -25,6 +27,7 @@ public class Utilisateur {
         // Initialisation des listes pour éviter les NullPointerException
         this.historiqueAchats = new ArrayList<>();
         this.bibliotheque = new ArrayList<>();
+        this.journalActivite = new ArrayList<>();
     }
 
     // 2. Constructeur normal
@@ -38,6 +41,9 @@ public class Utilisateur {
         // CORRECTION : new ArrayList<>() sans le mot "Jeu"
         this.bibliotheque = new ArrayList<>();
         this.soldePortefeuille = 0.0;
+        this.journalActivite = new ArrayList<>();
+        // On loggue la création
+        ajouterActivite("Création du compte");
     }
 
     public void ajouterAchat(Achat achat) {
@@ -58,6 +64,11 @@ public class Utilisateur {
             }
         }
         return false;
+    }
+
+    public void ajouterActivite(String action) {
+        String dateHeure = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+        this.journalActivite.add("[" + dateHeure + "] " + action);
     }
 
     // --- GETTERS ET SETTERS ---
@@ -86,6 +97,9 @@ public class Utilisateur {
 
     public LocalDateTime getDateInscription() { return dateInscription; }
     public void setDateInscription(LocalDateTime dateInscription) { this.dateInscription = dateInscription; }
+
+    public List<String> getJournalActivite() { return journalActivite; }
+    public void setJournalActivite(List<String> journalActivite) { this.journalActivite = journalActivite; }
 
     @Override
     public boolean equals(Object o) {

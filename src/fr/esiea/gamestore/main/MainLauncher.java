@@ -30,6 +30,10 @@ public class MainLauncher {
             if (utilisateurConnecte != null) {
                 System.out.print("\n[" + utilisateurConnecte.getPseudo() + "] ");
             } else {
+
+
+
+
                 System.out.print("\n[Visiteur] ");
             }
 
@@ -171,6 +175,20 @@ public class MainLauncher {
                         System.out.println("✅ Remboursement accepté ! Votre solde a été crédité.");
                         break;
 
+                    // --- HISTORIQUE D'ACTIVITÉ (Défi #3) ---
+                    case "--trace":
+                        verifierConnexion();
+                        System.out.println("=== HISTORIQUE D'ACTIVITÉ DE " + utilisateurConnecte.getPseudo().toUpperCase() + " ===");
+                        if (utilisateurConnecte.getJournalActivite().isEmpty()) {
+                            System.out.println("Aucune activité enregistrée.");
+                        } else {
+                            for (String ligne : utilisateurConnecte.getJournalActivite()) {
+                                System.out.println(ligne);
+                            }
+                        }
+                        System.out.println("==============================================");
+                        break;
+
                     // --- AIDE ---
                     case "--h":
                         afficherAide();
@@ -214,6 +232,7 @@ public class MainLauncher {
         System.out.println(" --b : Acheter un jeu (Buy)");
         System.out.println(" --p : Mettre à jour Progression");
         System.out.println(" --r : Demander un remboursement (Refund)");
+        System.out.println(" --trace : Voir l'historique complet (Achats, Connexion, Remboursement)");
         System.out.println(" --exit : Quitter");
     }
 }
