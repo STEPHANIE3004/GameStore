@@ -129,6 +129,16 @@ public class Utilisateur {
     public List<String> getJournalActivite() { return journalActivite; }
     public void setJournalActivite(List<String> journalActivite) { this.journalActivite = journalActivite; }
 
+    public Achat getDernierAchatPourJeu(String titreJeu) {
+        for (int i = historiqueAchats.size() - 1; i >= 0; i--) {
+            Achat a = historiqueAchats.get(i);
+            if (a.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
+                return a;
+            }
+        }
+        return null;
+    }
+
     public void retirerJeu(Jeu jeu) {
         // Supprime le jeu de la bibliothèque
         this.bibliotheque.removeIf(item -> item.getJeu().getTitre().equalsIgnoreCase(jeu.getTitre()));

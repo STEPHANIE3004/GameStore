@@ -23,6 +23,10 @@ public class Achat {
         return jeu;
     }
 
+    public Double getPrixPaye() {
+        return prix; // Retourne le prix stocké au moment de la transaction
+    }
+
     public Double getPrix() {
         return prix;
     }

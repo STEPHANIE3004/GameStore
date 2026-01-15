@@ -12,14 +12,12 @@ import java.util.logging.Logger;
 
 public class GamePlatformService {
     private AppData data;
+    private PolitiquePrix politiquePrix = new PrixSansPromotion();
+
+    private PolitiqueRemboursement politiqueRemboursement = new PolitiqueRemboursementSimple();
     private static final Logger LOGGER = Logger.getLogger(GamePlatformService.class.getName());
 
-    private PolitiquePrix politiquePrix;
-    private PolitiqueRemboursement politiqueRemboursement;
-
     public GamePlatformService() {
-        this.politiquePrix = new PrixSansPromotion();
-        this.politiqueRemboursement = new PolitiqueRemboursementSimple();
         // 1. On charge les données au démarrage
         try {
             this.data = JsonStorage.charger();
@@ -99,37 +97,48 @@ public class GamePlatformService {
         return data.getCatalogue();
     }
 
-    // --- 4. ACHAT (--b) ---
-    public void acheterJeu(Utilisateur utilisateur, String titreJeu) throws ApplicationException {
-        // A. Trouver le jeu
-        Jeu jeuTrouve = null;
-        for (Jeu j : data.getCatalogue()) {
-            if (j.getTitre().equalsIgnoreCase(titreJeu)) {
-                jeuTrouve = j;
-                break;
-            }
+    // --- 4. LOTERIE DE PROMOTION (DÉFI #1) ---
+    public double[] genererPromotionAleatoire(Jeu jeu) {
+        double random = Math.random();
+        double pourcentage = 0.0;
+        String raison = "";
+
+        // Choix aléatoire de l'événement
+        if (random < 0.15) {
+            pourcentage = 0.70; raison = "🔥 BLACK FRIDAY";
+        } else if (random < 0.40) {
+            pourcentage = 0.50; raison = "❄️ SOLDES D'HIVER";
+        } else if (random < 0.70) {
+            pourcentage = 0.30; raison = "✨ PROMO NOUVEAUTÉ";
         }
-        if (jeuTrouve == null) throw new JeuIntrouvableException("Jeu inconnu au catalogue.");
 
-        // B. Vérifier possession
-        if (utilisateur.possedeJeu(jeuTrouve)) throw new AchatInterditException("Vous avez déjà ce jeu !");
+        if (pourcentage > 0) {
+            System.out.println("\n🎉 FÉLICITATIONS ! 🎉");
+            System.out.println("Vous bénéficiez d'une promotion : " + raison);
+            System.out.println("Réduction : -" + (int)(pourcentage * 100) + "%");
+        } else {
+            System.out.println("\nℹ️ Pas de promotion particulière aujourd'hui.");
+        }
 
-        // Utilisation de la politique de prix (Stratégie)
-        double prixFinal = politiquePrix.calculerPrix(jeuTrouve, LocalDateTime.now());
+        double prixFinal = jeu.getPrix() * (1 - pourcentage);
+        return new double[]{pourcentage, prixFinal};
+    }
 
+    // --- 4. BIS. FINALISER ACHAT ---
+    public void finaliserAchat(Utilisateur utilisateur, Jeu jeu, double prixPaye) throws ApplicationException {
         // C. Vérifier solde
-        if (utilisateur.getSoldePortefeuille() < jeuTrouve.getPrix()) {
-            throw new PaiementRefuseException("Solde insuffisant (" + utilisateur.getSoldePortefeuille() + "€).");
+        if (utilisateur.getSoldePortefeuille() < prixPaye) {
+            throw new PaiementRefuseException("Solde insuffisant (" + utilisateur.getSoldePortefeuille() + "€). Achat impossible !");
         }
 
         // D. Transaction
-        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() - jeuTrouve.getPrix());
-        // On crée l'achat avec le prix réellement payé
-        Achat achat = new Achat(jeuTrouve, prixFinal);
-        utilisateur.ajouterAchat(achat);
+        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() - prixPaye);
 
+        // On enregistre l'achat avec le prix réellement payé (Défi #2)
+        utilisateur.ajouterAchat(new Achat(jeu, prixPaye));
+        utilisateur.ajouterActivite("ACHAT : " + jeu.getTitre() + " (Payé : " + prixPaye + "€)");
 
-        utilisateur.ajouterActivite("ACHAT : " + jeuTrouve.getTitre() + " (" + jeuTrouve.getPrix() + "€)");
+        System.out.println("[SUCCÈS] Transaction terminée. Nouveau solde : " + utilisateur.getSoldePortefeuille() + "€");
         sauvegarder();
     }
 
@@ -147,30 +156,38 @@ public class GamePlatformService {
 
     // --- 6. REMBOURSEMENT (Défi #2) ---
     public void demanderRemboursement(Utilisateur utilisateur, String titreJeu) throws ApplicationException {
-        Achat achatTrouve = null;
+        LibraryItem itemATrouver = null;
 
-        // On cherche l'achat dans l'historique de l'utilisateur
-        for (Achat a : utilisateur.getHistoriqueAchats()) {
-            if (a.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
-                achatTrouve = a;
+        // 1. On cherche le jeu dans la bibliothèque
+        for (LibraryItem item : utilisateur.getBibliotheque()) {
+            if (item.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
+                itemATrouver = item;
                 break;
             }
         }
 
-        if (achatTrouve == null) {
-            throw new JeuIntrouvableException("Aucun achat trouvé pour ce jeu.");
+        if (itemATrouver == null) {
+            throw new JeuIntrouvableException("Vous ne possédez pas ce jeu, remboursement impossible.");
         }
 
-        // Utilisation de la politique de remboursement (Stratégie)
-        if (!politiqueRemboursement.peutRembourser(achatTrouve, LocalDateTime.now())) {
-            throw new RemboursementRefuseException("Les conditions de remboursement ne sont pas remplies.");
+        // 2. Vérification des conditions via la Politique
+        Achat achatAssocie = utilisateur.getDernierAchatPourJeu(titreJeu);
+        if (!politiqueRemboursement.peutRembourser(achatAssocie, LocalDateTime.now())) {
+            throw new RemboursementRefuseException("Conditions de remboursement non respectées (Limite 2h / 14j).");
         }
 
         // Procédure de remboursement
-        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() + achatTrouve.getPrix());
+        // On rend exactement la somme qui a été payée lors de l'achat (gère les promos passées)
+        double montantRembourse = achatAssocie.getPrixPaye();
 
-        // Retrait de la bibliothèque
-        utilisateur.retirerJeu(achatTrouve.getJeu());
+        // A. On rend l'argent
+        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() + montantRembourse);
+
+        // B. On retire le jeu de la bibliothèque
+        utilisateur.retirerJeu(itemATrouver.getJeu());
+
+        // C. On enregistre la trace
+        utilisateur.ajouterActivite("REMBOURSEMENT : " + titreJeu + " (+ " + montantRembourse + "€)");
 
         sauvegarder();
         LOGGER.info("Remboursement effectué : " + titreJeu + " pour " + utilisateur.getPseudo());

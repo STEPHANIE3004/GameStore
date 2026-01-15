@@ -1,4 +1,4 @@
-package fr.esiea.gamestore.main;
+package fr.esiea.gamestore;
 
 import fr.esiea.gamestore.model.*;
 import fr.esiea.gamestore.service.*;
@@ -52,15 +52,30 @@ public class TestPolitiques {
 
             // 2. Achat avec Promotion -50% (Défi #1)
             System.out.println("\n--- Etape : Achat avec Promo -50% ---");
-            service.setPolitiquePrix(new PromotionPourcentage(0.5));
-            service.acheterJeu(user, "The Witcher 3");
 
-            // Vérification : 50€ - 15€ = 35€
-            System.out.println("Solde après achat (-50%) : " + user.getSoldePortefeuille() + "€");
-            if (user.getSoldePortefeuille() == 35.0) {
-                System.out.println("[SUCCÈS] Le prix promotionnel a été correctement débité.");
-            } else {
-                System.out.println("[ÉCHEC] Erreur de calcul du débit.");
+            // On récupère le jeu du catalogue pour le test
+            Jeu jeuWitcher = null;
+            for(Jeu j : service.getCatalogue()){
+                if(j.getTitre().equalsIgnoreCase("The Witcher 3")) {
+                    jeuWitcher = j;
+                    break;
+                }
+            }
+
+            if (jeuWitcher != null) {
+                // Simulation de la promotion acceptée par l'utilisateur
+                double prixApresPromo = jeuWitcher.getPrix() * 0.5; // -50%
+
+                // Modification : On utilise finaliserAchat au lieu de acheterJeu
+                service.finaliserAchat(user, jeuWitcher, prixApresPromo);
+
+                // Vérification : 50€ - 15€ = 35€
+                System.out.println("Solde après achat (-50%) : " + user.getSoldePortefeuille() + "€");
+                if (user.getSoldePortefeuille() == 35.0) {
+                    System.out.println("[SUCCÈS] Le prix promotionnel a été correctement débité.");
+                } else {
+                    System.out.println("[ÉCHEC] Erreur de calcul du débit.");
+                }
             }
 
             // 3. Remboursement (Défi #2)

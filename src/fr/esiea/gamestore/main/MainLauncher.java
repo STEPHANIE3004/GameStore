@@ -3,6 +3,8 @@
 import fr.esiea.gamestore.exception.*;
 import fr.esiea.gamestore.logging.AppLogger;
 import fr.esiea.gamestore.model.*;
+import fr.esiea.gamestore.service.PromotionPourcentage;
+import fr.esiea.gamestore.service.PrixSansPromotion;
 import fr.esiea.gamestore.service.GamePlatformService;
 import fr.esiea.gamestore.utils.CatalogueUtils;
 
@@ -30,10 +32,6 @@ public class MainLauncher {
             if (utilisateurConnecte != null) {
                 System.out.print("\n[" + utilisateurConnecte.getPseudo() + "] ");
             } else {
-
-
-
-
                 System.out.print("\n[Visiteur] ");
             }
 
@@ -128,21 +126,53 @@ public class MainLauncher {
                         System.out.print("Nom du jeu à acheter : ");
                         String jeuAchat = scanner.nextLine();
 
-                        // 2. Simulation du paiement (Exigence du sujet)
-                        System.out.println("--- PAIEMENT SÉCURISÉ ---");
-                        System.out.print("Entrez votre numéro de Carte Bancaire (fictif) : ");
-                        String cb = scanner.nextLine();
+                        // Modification : Recherche du jeu pour lancer la loterie de promotion
+                        Jeu jeuCible = null;
+                        for (Jeu j : service.getCatalogue()) {
+                            if (j.getTitre().equalsIgnoreCase(jeuAchat)) {
+                                jeuCible = j;
+                                break;
+                            }
+                        }
 
-                        if (cb.length() < 4) {
-                            System.out.println("❌ Paiement refusé : Numéro de carte invalide.");
+                        if (jeuCible == null) {
+                            System.out.println("❌ Erreur : Le jeu '" + jeuAchat + "' n'existe pas dans le catalogue.");
                         } else {
-                            System.out.println("⏳ Vérification auprès de la banque...");
-                            // On simule une petite attente
-                            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+                            // LOGIQUE DE LOTERIE (DÉFI #1)
+                            double[] resultatsPromo = service.genererPromotionAleatoire(jeuCible);
+                            double pourcentage = resultatsPromo[0];
+                            double prixPromo = resultatsPromo[1];
+                            double prixFinal = jeuCible.getPrix();
 
-                            // Si le paiement "passe", on lance la logique métier
-                            service.acheterJeu(utilisateurConnecte, jeuAchat);
-                            System.out.println("✅ Paiement accepté & Achat confirmé !");
+                            if (pourcentage > 0) {
+                                System.out.println("💰 Prix après réduction : " + prixPromo + "€ (au lieu de " + jeuCible.getPrix() + "€)");
+                                System.out.print("👉 Voulez-vous bénéficier de cette promotion ? (oui/non) : ");
+                                String confirmation = scanner.nextLine().trim().toLowerCase();
+
+                                if (confirmation.equals("oui") || confirmation.equals("o")) {
+                                    prixFinal = prixPromo;
+                                    System.out.println("✅ Promotion appliquée au panier !");
+                                } else {
+                                    System.out.println("⚠️ Vous avez choisi de payer le prix standard (" + prixFinal + "€).");
+                                }
+                            }
+
+                            // 2. Simulation du paiement (Exigence du sujet)
+                            System.out.println("\n--- PAIEMENT SÉCURISÉ ---");
+                            System.out.print("Entrez votre numéro de Carte Bancaire (fictif) pour payer " + prixFinal + "€ : ");
+                            String cb = scanner.nextLine();
+
+                            if (cb.length() < 4) {
+                                System.out.println("❌ Paiement refusé : Numéro de carte invalide.");
+                            } else {
+                                System.out.println("⏳ Vérification auprès de la banque...");
+                                // On simule une petite attente
+                                try { Thread.sleep(1000); } catch (InterruptedException e) {}
+
+                                // Si le paiement "passe", on lance la finalisation avec le prix décidé
+                                service.finaliserAchat(utilisateurConnecte, jeuCible, prixFinal);
+                                System.out.println("✅ Paiement accepté & Achat confirmé !");
+                            }
                         }
                         break;
 
@@ -174,7 +204,8 @@ public class MainLauncher {
                         System.out.println("✅ Remboursement accepté ! Votre solde a été crédité.");
                         break;
 
-                    // --- HISTORIQUE D'ACTIVITÉ (Défi #3) ---
+
+                        // --- HISTORIQUE D'ACTIVITÉ (Défi #3) ---
                     case "--trace":
                         verifierConnexion();
                         System.out.println("=== HISTORIQUE D'ACTIVITÉ DE " + utilisateurConnecte.getPseudo().toUpperCase() + " ===");
@@ -195,7 +226,7 @@ public class MainLauncher {
 
                     // --- EXIT ---
                     case "--exit":
-                        System.out.println("Sauvegarde et fermeture...");
+                        System.out.println("Sauvegarde et fermeture; à la prochaine...");
                         service.sauvegarder();
                         enCours = false;
                         break;
