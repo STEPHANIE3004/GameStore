@@ -6,6 +6,7 @@ import fr.esiea.gamestore.exception.*;
 import fr.esiea.gamestore.logging.AppLogger;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -13,15 +14,21 @@ public class GamePlatformService {
     private AppData data;
     private static final Logger LOGGER = Logger.getLogger(GamePlatformService.class.getName());
 
+    // --- AJOUT DES POLITIQUES (UML) ---
+    private PolitiquePrix politiquePrix;
+    private PolitiqueRemboursement politiqueRemboursement;
+
     public GamePlatformService() {
-        // 1. On charge les données au démarrage
+        // Initialisation des politiques par défaut
+        this.politiquePrix = new PrixSansPromotion();
+        this.politiqueRemboursement = new PolitiqueRemboursementSimple();
+
         try {
             this.data = JsonStorage.charger();
             LOGGER.info("Données chargées.");
         } catch (StockageException e) {
             LOGGER.warning("Aucune donnée trouvée, création d'une base vide.");
             this.data = new AppData();
-            // Ajoutons quelques jeux par défaut si vide pour tester
             if(data.getCatalogue().isEmpty()) {
                 data.getCatalogue().add(new JeuSolo("The Witcher 3", "CDPR", "RPG", LocalDate.now(), 30.0, 100, true));
                 data.getCatalogue().add(new JeuMulti("Fortnite", "Epic", "Battle Royale", LocalDate.now(), 0.0, 100, true));
@@ -29,6 +36,11 @@ public class GamePlatformService {
                 data.getCatalogue().add(new JeuAbonnement("World of Warcraft", "Blizzard", "MMO", LocalDate.now(), 49.99, 12.99));
             }
         }
+    }
+
+    // --- SETTERS POUR CHANGER DE POLITIQUE (Utile pour le Défi #1) ---
+    public void setPolitiquePrix(PolitiquePrix politiquePrix) {
+        this.politiquePrix = politiquePrix;
     }
 
     // --- SAUVEGARDE ---
@@ -42,14 +54,12 @@ public class GamePlatformService {
 
     // --- 1. INSCRIPTION (--c) ---
     public void inscription(String pseudo, String email, String mdp) throws UtilisateurDejaExistantException {
-        // Vérif doublon
         for (Utilisateur u : data.getUtilisateurs()) {
             if (u.getEmail().equalsIgnoreCase(email)) {
                 throw new UtilisateurDejaExistantException("Cet email est déjà pris !");
             }
         }
         Utilisateur nouveau = new Utilisateur(pseudo, email, mdp);
-        // Cadeau de bienvenue : 50€
         nouveau.setSoldePortefeuille(50.0);
         data.getUtilisateurs().add(nouveau);
         sauvegarder();
@@ -60,7 +70,7 @@ public class GamePlatformService {
         for (Utilisateur u : data.getUtilisateurs()) {
             if (u.getEmail().equalsIgnoreCase(email)) {
                 if (u.getMotDePasse().equals(mdp)) {
-                    return u; // Succès !
+                    return u;
                 } else {
                     throw new AuthentificationException("Mot de passe incorrect.");
                 }
@@ -74,9 +84,8 @@ public class GamePlatformService {
         return data.getCatalogue();
     }
 
-    // --- 4. ACHAT (--b) ---
+    // --- 4. ACHAT (--b) MODIFIÉ --- [cite: 29, 44]
     public void acheterJeu(Utilisateur utilisateur, String titreJeu) throws ApplicationException {
-        // A. Trouver le jeu
         Jeu jeuTrouve = null;
         for (Jeu j : data.getCatalogue()) {
             if (j.getTitre().equalsIgnoreCase(titreJeu)) {
@@ -85,18 +94,21 @@ public class GamePlatformService {
             }
         }
         if (jeuTrouve == null) throw new JeuIntrouvableException("Jeu inconnu au catalogue.");
-
-        // B. Vérifier possession
         if (utilisateur.possedeJeu(jeuTrouve)) throw new AchatInterditException("Vous avez déjà ce jeu !");
 
-        // C. Vérifier solde
-        if (utilisateur.getSoldePortefeuille() < jeuTrouve.getPrix()) {
+        // Utilisation de la politique de prix (Stratégie)
+        double prixFinal = politiquePrix.calculerPrix(jeuTrouve, LocalDateTime.now());
+
+        if (utilisateur.getSoldePortefeuille() < prixFinal) {
             throw new PaiementRefuseException("Solde insuffisant (" + utilisateur.getSoldePortefeuille() + "€).");
         }
 
-        // D. Transaction
-        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() - jeuTrouve.getPrix());
-        utilisateur.ajouterAchat(new Achat(jeuTrouve, jeuTrouve.getPrix()));
+        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() - prixFinal);
+
+        // On crée l'achat avec le prix réellement payé
+        Achat achat = new Achat(jeuTrouve, prixFinal);
+        utilisateur.ajouterAchat(achat);
+
         sauvegarder();
     }
 
@@ -105,46 +117,41 @@ public class GamePlatformService {
         for (LibraryItem item : utilisateur.getBibliotheque()) {
             if (item.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
                 item.setProgression(pourcentage);
-                sauvegarder(); // Important de sauvegarder l'état
+                sauvegarder();
                 return;
             }
         }
         throw new JeuIntrouvableException("Vous ne possédez pas ce jeu.");
     }
 
-    // --- 6. REMBOURSEMENT (Défi #2) ---
+    // --- 6. REMBOURSEMENT (Défi #2) MODIFIÉ --- [cite: 45]
     public void demanderRemboursement(Utilisateur utilisateur, String titreJeu) throws ApplicationException {
-        LibraryItem itemATrouver = null;
+        Achat achatTrouve = null;
 
-        // 1. On cherche le jeu dans la bibliothèque
-        for (LibraryItem item : utilisateur.getBibliotheque()) {
-            if (item.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
-                itemATrouver = item;
+        // On cherche l'achat dans l'historique de l'utilisateur
+        for (Achat a : utilisateur.getHistoriqueAchats()) {
+            if (a.getJeu().getTitre().equalsIgnoreCase(titreJeu)) {
+                achatTrouve = a;
                 break;
             }
         }
 
-        if (itemATrouver == null) {
-            throw new JeuIntrouvableException("Vous ne possédez pas ce jeu, remboursement impossible.");
+        if (achatTrouve == null) {
+            throw new JeuIntrouvableException("Aucun achat trouvé pour ce jeu.");
         }
 
-        // 2. Vérification des conditions (Max 2h de jeu)
-        if (itemATrouver.getTempsJeu() > 2.0) {
-            throw new RemboursementRefuseException("Refusé : Vous avez joué " + itemATrouver.getTempsJeu() + "h (Limite : 2h).");
+        // Utilisation de la politique de remboursement (Stratégie)
+        if (!politiqueRemboursement.peutRembourser(achatTrouve, LocalDateTime.now())) {
+            throw new RemboursementRefuseException("Les conditions de remboursement ne sont pas remplies.");
         }
 
-        // 3. Procédure de remboursement
-        double montantRembourse = itemATrouver.getJeu().getPrix();
+        // Procédure de remboursement
+        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() + achatTrouve.getPrix());
 
-        // A. On rend l'argent
-        utilisateur.setSoldePortefeuille(utilisateur.getSoldePortefeuille() + montantRembourse);
-
-        // B. On retire le jeu de la bibliothèque
-        utilisateur.getBibliotheque().remove(itemATrouver);
-
-        // C. (Optionnel) On pourrait aussi le retirer de l'historique, mais gardons la trace.
+        // Retrait de la bibliothèque
+        utilisateur.retirerJeu(achatTrouve.getJeu());
 
         sauvegarder();
-        LOGGER.info("Remboursement effectué pour " + utilisateur.getPseudo() + " : " + titreJeu);
+        LOGGER.info("Remboursement effectué : " + titreJeu + " pour " + utilisateur.getPseudo());
     }
 }
