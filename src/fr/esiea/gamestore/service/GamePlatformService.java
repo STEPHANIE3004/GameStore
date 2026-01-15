@@ -23,10 +23,24 @@ public class GamePlatformService {
             this.data = new AppData();
             // Ajoutons quelques jeux par défaut si vide pour tester
             if(data.getCatalogue().isEmpty()) {
-                data.getCatalogue().add(new JeuSolo("The Witcher 3", "CDPR", "RPG", LocalDate.now(), 30.0, 100, true));
-                data.getCatalogue().add(new JeuMulti("Fortnite", "Epic", "Battle Royale", LocalDate.now(), 0.0, 100, true));
-                data.getCatalogue().add(new JeuIndependant("Hollow Knight", "Team Cherry", "Metroidvania", LocalDate.now(), 15.0, "Team Cherry"));
-                data.getCatalogue().add(new JeuAbonnement("World of Warcraft", "Blizzard", "MMO", LocalDate.now(), 49.99, 12.99));
+                // Jeu Solo
+                data.getCatalogue().add(new JeuSolo("The Witcher 3", "CD Projekt", "RPG", LocalDate.of(2015, 5, 19), 29.99, 100, true));
+                data.getCatalogue().add(new JeuSolo("God of War", "Santa Monica", "Action-Aventure", LocalDate.of(2018, 4, 20), 19.99, 30, true));
+
+                // Jeu Multi
+                data.getCatalogue().add(new JeuMulti("Fortnite", "Epic Games", "Battle Royale", LocalDate.of(2017, 7, 21), 0.00, 100, true));
+                data.getCatalogue().add(new JeuMulti("Counter-Strike 2", "Valve", "FPS", LocalDate.of(2023, 9, 27), 0.00, 10, false));
+
+                // Jeu Abonnement
+                data.getCatalogue().add(new JeuAbonnement("World of Warcraft", "Blizzard", "MMO", LocalDate.of(2004, 11, 23), 39.99, 12.99));
+                data.getCatalogue().add(new JeuAbonnement("Final Fantasy XIV", "Square Enix", "MMORPG", LocalDate.of(2010, 9, 30), 14.99, 10.99));
+
+                // Jeu Indépendant
+                data.getCatalogue().add(new JeuIndependant("Hollow Knight", "Team Cherry", "Metroidvania", LocalDate.of(2017, 2, 24), 14.99, "Team Cherry"));
+                data.getCatalogue().add(new JeuIndependant("Celeste", "Maddy Makes", "Plateforme", LocalDate.of(2018, 1, 25), 19.99, "Indie Gem"));
+
+                // On sauvegarde ces ajouts initiaux
+                sauvegarder();
             }
         }
     }

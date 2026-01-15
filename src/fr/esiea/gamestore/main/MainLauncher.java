@@ -66,16 +66,41 @@ public class MainLauncher {
                         break;
 
                     // --- CATALOGUE ---
+                    // --- CATALOGUE (--g) ---
                     case "--g":
-                        System.out.println("--- CATALOGUE JEUX (Trié par prix) ---");
-                        // 1. Utilisation de la généricité pour trier
+                        System.out.println("\n========================================");
+                        System.out.println("       CATALOGUE DES JEUX (Trié)        ");
+                        System.out.println("========================================");
+
+                        // 1. Tri par prix
                         CatalogueUtils<Jeu> trieur = new CatalogueUtils<>();
                         trieur.trierParPrix(service.getCatalogue());
 
                         for (Jeu j : service.getCatalogue()) {
-                            String type = j.getClass().getSimpleName().replace("Jeu", "");
-                            System.out.println(String.format("- %-20s | %6.2f€ | [%s]",
-                                    j.getTitre(), j.getPrix(), type));
+                            // Détection du type pour affichage spécifique
+                            String typeLabel = "JEU STANDARD";
+                            String infoSup = "";
+
+                            if (j instanceof JeuSolo) {
+                                typeLabel = "SOLO";
+                                infoSup = "Durée estimée : " + ((JeuSolo) j).getDureeVieEstimee() + "h";
+                            } else if (j instanceof JeuMulti) {
+                                typeLabel = "MULTIJOUEUR";
+                                infoSup = "Joueurs max : " + ((JeuMulti) j).getNombreJoueursMax();
+                            } else if (j instanceof JeuAbonnement) {
+                                typeLabel = "ABONNEMENT";
+                                infoSup = "Coût mensuel : " + ((JeuAbonnement) j).getFraisMensuels() + "€/mois";
+                            } else if (j instanceof JeuIndependant) {
+                                typeLabel = "INDÉPENDANT";
+                                infoSup = "Badge : " + ((JeuIndependant) j).getBadgeDeveloppeur();
+                            }
+
+                            // --- AFFICHAGE DE LA FICHE ---
+                            System.out.println("🎮 " + j.getTitre().toUpperCase() + "  [" + typeLabel + "]");
+                            System.out.println("   ├─ Studio : " + j.getStudio() + " | Genre : " + j.getGenre());
+                            System.out.println("   ├─ Prix   : " + (j.getPrix() == 0 ? "GRATUIT" : j.getPrix() + "€"));
+                            System.out.println("   └─ Info   : " + infoSup);
+                            System.out.println("----------------------------------------");
                         }
                         break;
 
