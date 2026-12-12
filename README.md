@@ -66,11 +66,17 @@ L'application se pilote via des arguments en ligne de commande. Une fois lancée
 
 ### Prérequis
 * **Java JDK 17** ou supérieur.
-* **gestion des dépendances via IntelliJ
-* Bibliothèque **Jackson** (déjà incluse dans les dépendances du projet).
+* **Maven 3.6.3** ou supérieur (déjà inclus dans IntelliJ IDEA). Il télécharge la bibliothèque **Jackson** à la première compilation.
+
+### Lancement avec Maven
+```bash
+mvn package
+java -jar target/gamestore.jar
+```
+Taper `--h` pour afficher l'aide et `--exit` pour sauvegarder et quitter.
 
 ### Lancement via IntelliJ IDEA
-1. Ouvrir le projet.
+1. Ouvrir le projet (IntelliJ détecte le `pom.xml`).
 2. Lancer la classe `fr.esiea.gamestore.main.MainLauncher`.
 
 ### Génération de la Documentation

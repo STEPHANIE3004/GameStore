@@ -1,0 +1,7 @@
+# Compilation Maven
+target/
+
+# Fichiers créés par l'application
+donnees_gamestore.json
+application.log*
+export_*.html
