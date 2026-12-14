@@ -1,7 +1,3 @@
-# Challenge technique - Pro du jeu
-
-
-
 # 🎮 GameStore - Plateforme de Gestion de Jeux Vidéo
 
 **GameStore** est une application console (CLI) robuste simulant une boutique de jeux vidéo en ligne. Elle permet aux utilisateurs de parcourir un catalogue, d'acheter des jeux, de gérer leur bibliothèque, de suivre leur progression et d'exporter leurs données.
